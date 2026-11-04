@@ -29,7 +29,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
           <div className="brandmark">T</div>
           <div>
             <strong>TailorCV</strong>
-            <small>AI Resume Studio</small>
+            <small>Resume Studio</small>
           </div>
         </div>
         {onClose && (

@@ -58,6 +58,7 @@ lerna-debug.log*
 .idea/
 *.iml
 .vscode/
+.vercel/
 *.suo
 *.ntvs*
 *.njsproj

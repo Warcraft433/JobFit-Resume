@@ -41,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
                 Tailor<span className="text-[var(--accent)]">CV</span>
               </span>
               <span className="hidden sm:inline-block ml-2 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--accentSoft)] text-[var(--accent)] border border-[var(--accent)]/20 font-semibold">
-                AI Studio
+                Resume Studio
               </span>
             </div>
           </Link>

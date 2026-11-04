@@ -138,7 +138,7 @@ public class AiResumeAssistantService {
 
         // Default conversational response
         resp.setAction("GENERAL");
-        resp.setReply("Hi " + candidateName + "! I am your AI Resume Assistant. I can help refine your summary, polish bullet points, analyze target job gaps, or draft an application email based strictly on your verified background.");
+        resp.setReply("Hi " + candidateName + "! I use rule-based tools to refine your summary, analyze target job gaps, or draft an application email from your profile.");
         return resp;
     }
 

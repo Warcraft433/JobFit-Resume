@@ -5,10 +5,8 @@
 All REST endpoints in JobFit Resume follow standardized conventions:
 - **Base URL**: `/api/v1`
 - **Payload Format**: `application/json; charset=UTF-8`
-- **Authentication**: JWT Bearer token passed in the HTTP `Authorization` header:
-  ```http
-  Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-  ```
+- **Authentication**: Register and login set a stateless JWT in the HttpOnly `jobfit_token` cookie. Browser clients must send credentials. The token is not returned in JSON.
+- **CSRF protection**: Call `GET /api/v1/auth/csrf`, then include its `data` value as the `X-XSRF-TOKEN` header on `POST`, `PUT`, `PATCH`, and `DELETE` requests. The server also sets an `XSRF-TOKEN` cookie. Browser clients in this project handle this automatically.
 - **Envelope Standard**: All non-binary JSON responses are wrapped in a unified `ApiResponse<T>` envelope.
 
 ### 1.1. Success Response Envelope
@@ -57,8 +55,6 @@ All REST endpoints in JobFit Resume follow standardized conventions:
     "success": true,
     "message": "User registered successfully",
     "data": {
-      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-      "type": "Bearer",
       "user": {
         "id": "e3067eb2-19e3-4623-bc70-4f59e863ea25",
         "fullName": "Alex Mercer",
@@ -83,7 +79,7 @@ All REST endpoints in JobFit Resume follow standardized conventions:
 
 ### 2.3. Current User Profile
 - **Endpoint**: `GET /api/v1/auth/me`
-- **Access**: Authenticated (`Bearer`)
+- **Access**: Authenticated (`jobfit_token` cookie)
 - **Response**: `200 OK`
   ```json
   {
@@ -99,7 +95,7 @@ All REST endpoints in JobFit Resume follow standardized conventions:
 
 ### 2.4. Change Password
 - **Endpoint**: `POST /api/v1/auth/change-password`
-- **Access**: Authenticated (`Bearer`)
+- **Access**: Authenticated (`jobfit_token` cookie); include the CSRF header.
 - **Request Body**:
   ```json
   {

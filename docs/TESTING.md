@@ -44,10 +44,10 @@ graph TD
 #### `AuthIntegrationTest`
 - **Location**: `backend/src/test/java/com/jobfitresume/auth/AuthIntegrationTest.java`
 - **Responsibilities**:
-  - Tests user registration and successful JWT token issuance.
+  - Tests registration/login cookie issuance, CSRF enforcement, and authenticated user access.
   - Verifies rejection of duplicate email registration (`409 Conflict` or `400 Bad Request`).
   - Tests user authentication with valid and invalid credentials.
-  - Verifies that `/api/v1/auth/me` properly extracts user claims from the `Authorization: Bearer` header.
+  - Verifies that `/api/v1/auth/me` authenticates through the HttpOnly cookie without returning the JWT in JSON.
 
 #### `UserIsolationIntegrationTest`
 - **Location**: `backend/src/test/java/com/jobfitresume/UserIsolationIntegrationTest.java`

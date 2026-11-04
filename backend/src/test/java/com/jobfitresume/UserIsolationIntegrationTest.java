@@ -13,6 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
+import jakarta.servlet.http.Cookie;
 
 import java.util.UUID;
 
@@ -32,22 +33,30 @@ class UserIsolationIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    private String registerAndGetToken(String name, String email, String password) throws Exception {
+    private record TestSession(Cookie authCookie, Cookie csrfCookie, String csrfToken) { }
+
+    private TestSession registerAndGetSession(String name, String email, String password) throws Exception {
+        MvcResult csrfResult = mockMvc.perform(get("/api/v1/auth/csrf"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String csrfToken = objectMapper.readTree(csrfResult.getResponse().getContentAsString()).path("data").asText();
         RegisterRequest req = new RegisterRequest(name, email, password);
         MvcResult res = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .cookie(csrfResult.getResponse().getCookie("XSRF-TOKEN"))
+                        .header("X-XSRF-TOKEN", csrfToken)
                         .content(objectMapper.writeValueAsString(req)))
                 .andExpect(status().isOk())
                 .andReturn();
-        String json = res.getResponse().getContentAsString();
-        return objectMapper.readTree(json).path("data").path("token").asText();
+        return new TestSession(res.getResponse().getCookie("jobfit_token"),
+                res.getResponse().getCookie("XSRF-TOKEN"), csrfToken);
     }
 
     @Test
     void testCrossUserDataIsolation() throws Exception {
         // User A creates a job
-        String tokenA = registerAndGetToken("User A", "userA@test.com", "PasswordA123!");
-        String tokenB = registerAndGetToken("User B", "userB@test.com", "PasswordB123!");
+        TestSession sessionA = registerAndGetSession("User A", "userA@test.com", "PasswordA123!");
+        TestSession sessionB = registerAndGetSession("User B", "userB@test.com", "PasswordB123!");
 
         JobDto jobDto = new JobDto();
         jobDto.setCompany("Stark Industries");
@@ -55,7 +64,8 @@ class UserIsolationIntegrationTest {
         jobDto.setJobDescription("Build autonomous iron defense systems in Java and Python.");
 
         MvcResult createJobResult = mockMvc.perform(post("/api/v1/jobs")
-                        .header("Authorization", "Bearer " + tokenA)
+                        .cookie(sessionA.authCookie(), sessionA.csrfCookie())
+                        .header("X-XSRF-TOKEN", sessionA.csrfToken())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(jobDto)))
                 .andExpect(status().isOk())
@@ -67,23 +77,24 @@ class UserIsolationIntegrationTest {
 
         // User A can access the job
         mockMvc.perform(get("/api/v1/jobs/" + jobId)
-                        .header("Authorization", "Bearer " + tokenA))
+                        .cookie(sessionA.authCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.company").value("Stark Industries"));
 
         // User B cannot access User A's job (must return 404 Not Found)
         mockMvc.perform(get("/api/v1/jobs/" + jobId)
-                        .header("Authorization", "Bearer " + tokenB))
+                        .cookie(sessionB.authCookie()))
                 .andExpect(status().isNotFound());
 
         // User B cannot delete User A's job
         mockMvc.perform(delete("/api/v1/jobs/" + jobId)
-                        .header("Authorization", "Bearer " + tokenB))
+                        .cookie(sessionB.authCookie(), sessionB.csrfCookie())
+                        .header("X-XSRF-TOKEN", sessionB.csrfToken()))
                 .andExpect(status().isNotFound());
 
         // User B's job list does not contain User A's job
         mockMvc.perform(get("/api/v1/jobs")
-                        .header("Authorization", "Bearer " + tokenB))
+                        .cookie(sessionB.authCookie()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isEmpty());
     }

@@ -6,7 +6,8 @@ JobFit Resume operates as a multi-user, multi-tenant SaaS application where each
 
 ```mermaid
 graph TD
-    Request[HTTP Request + Bearer Token] --> Filter[JwtAuthenticationFilter]
+    Request[HTTP Request + HttpOnly JWT Cookie] --> Csrf[CSRF Filter]
+    Csrf --> Filter[JwtAuthenticationFilter]
     Filter -->|Extract & Validate Token| TokenValid{Valid Signature & Not Expired?}
     TokenValid -->|No| Reject401[401 Unauthorized / Invalid Token]
     TokenValid -->|Yes| SetContext[SecurityContextHolder: Authenticated Principal]
@@ -30,15 +31,20 @@ graph TD
 - **Signing Algorithm**: HMAC using SHA-256 (`Keys.hmacShaKeyFor(secret.getBytes())`).
 - **Secret Key**: Must be minimum 256 bits (32 bytes). In production, this is supplied via the `JWT_SECRET` environment variable.
 - **Payload Claims**:
-  - `sub`: User email address
-  - `userId`: User UUID primary key
-  - `role`: Spring Security authority (`ROLE_USER`)
+  - `sub`: User UUID primary key
+  - `email`: User email address
+  - `fullName`: User display name
   - `iat`: Timestamp issued
   - `exp`: Expiration timestamp (default 24 hours)
 
-### 2.3. Stateless Session Management
+### 2.3. Cookie and CSRF Handling
+- The browser receives the JWT in an HttpOnly `jobfit_token` cookie; the JWT is omitted from the JSON response.
+- Production cookies use `Secure` and `SameSite=Lax`. The frontend and API share one browser origin through the Vercel API rewrite.
+- The API issues an `XSRF-TOKEN` cookie and returns the corresponding value from `GET /api/v1/auth/csrf`. State-changing requests must echo it in `X-XSRF-TOKEN`.
+
+### 2.4. Stateless Session Management
 - Spring Security is configured with `SessionCreationPolicy.STATELESS`.
-- No HTTP sessions or server-side cookies are maintained on the backend, making the service cloud-native and horizontally scalable behind load balancers.
+- The API does not maintain a server-side session. The browser cookie contains a signed, expiring JWT.
 
 ---
 
@@ -57,9 +63,7 @@ A core tenet of JobFit Resume is that **no user can ever view, modify, or delete
    Optional<Job> findByIdAndUserId(UUID id, UUID userId);
    boolean existsByIdAndUserId(UUID id, UUID userId);
    ```
-3. **Automated Security Verification**: The test suite includes dedicated isolation tests (`UserIsolationIntegrationTest.java`) that systematically instantiate User A and User B, verifying that:
-   - User B receives `404 Not Found` when trying to fetch User A's jobs, education, or resumes.
-   - User B cannot update or delete User A's records.
+3. **Automated Security Verification**: `UserIsolationIntegrationTest.java` verifies that a second authenticated user cannot retrieve, delete, or list another user's job.
 
 ---
 
@@ -70,9 +74,9 @@ A core tenet of JobFit Resume is that **no user can ever view, modify, or delete
 | **A01: Broken Access Control** | Strictly scoped JPA repository queries; token claims resolution directly in service layer; automated integration test verification. |
 | **A02: Cryptographic Failures** | BCrypt password hashing; HMAC-SHA256 signature verification for tokens; HTTPS enforced in production. |
 | **A03: Injection (SQL / Command)** | Spring Data JPA parameterized queries prevent SQL injection; Hibernate handles object-relational mapping without raw string concatenation. |
-| **A04: Insecure Design** | Rule-based truth-preserving algorithm prevents artificial hallucination of false employment dates, credentials, or degrees. |
+| **A04: Insecure Design** | Resume generation uses documented profile fields and deterministic rules; matching results are heuristic and should not be treated as employment or ATS predictions. |
 | **A05: Security Misconfiguration** | CORS headers configured explicitly via `CORS_ALLOWED_ORIGINS`; detailed internal stack traces withheld from API error responses. |
-| **A06: Vulnerable Components** | Dependencies managed via Maven with automated GitHub Dependabot vulnerability scans; Temurin Alpine base images minimize CVE surface. |
+| **A06: Vulnerable Components** | Dependencies are managed via Maven and npm lockfiles; review dependency advisories and update base images regularly. |
 | **A07: Identification & Auth Failures** | Mandatory email uniqueness; minimum password length enforcement; instantaneous token invalidation on secret key rotation. |
 | **A08: Software & Data Integrity Failures** | Pure Java document rendering (OpenHTMLtoPDF + Apache POI) without shell execution or unvetted native binaries. |
 | **A09: Security Logging & Monitoring** | Audit timestamps (`created_at`, `updated_at`) on all tables; Slf4j structured security event logging. |

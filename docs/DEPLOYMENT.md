@@ -1,135 +1,84 @@
-# Production Deployment Guide — JobFit Resume
+# Public Deployment Guide
 
-## 1. Architecture & Deployment Topology
+This repository is prepared for a portfolio deployment with Vercel (React), Render (Spring Boot Docker service), and Neon (PostgreSQL). Vercel proxies `/api/*` to Render so the browser sees a same-origin API and stores the HttpOnly authentication cookie as a first-party cookie.
 
-```mermaid
-graph LR
-    User[Web Browser] -->|HTTPS| CDN[Vercel / Netlify / Cloudflare CDN]
-    CDN -->|React 19 SPA| User
-    User -->|API Requests: /api/v1| BE[Spring Boot 3 Web Service<br/>Render / Railway / ECS]
-    BE -->|JDBC Connection Pool| DB[(Managed PostgreSQL 16<br/>Neon / Supabase / Railway)]
-```
+This is a free-tier demo configuration, not an uptime-guaranteed production service. Render spins down a free web service after 15 minutes without inbound traffic; waking it takes about a minute. Render's free PostgreSQL expires after 30 days, so this setup uses Neon instead. Neon Free currently includes 100 compute-hours per project each month and 1 GB database storage per project. Vercel Hobby is for personal, non-commercial use. Review the current [Render free limits](https://render.com/docs/free), [Neon Free plan limits](https://neon.com/blog/neon-free-plan-1-gb-per-project), and [Vercel Hobby terms](https://vercel.com/docs/plans/hobby) before launch because provider limits can change.
 
----
+## 1. Rotate exposed credentials
 
-## 2. Environment Variables Reference
+The repository previously contained credential-like defaults. Rotate any real database credentials and signing keys that were ever committed. The deployment must use newly generated secrets. Git history may still contain prior values, so rotation is necessary even after the current files are cleaned up.
 
-### 2.1. Backend Environment Variables (`backend`)
-
-| Variable Name | Required | Default Value | Description |
-|---|---|---|---|
-| `SPRING_PROFILES_ACTIVE` | Yes | `prod` | Activates PostgreSQL datasource config (`application-prod.yml`). |
-| `SERVER_PORT` | No | `8080` | Port Spring Boot listens on. |
-| `DATABASE_URL` | Yes | `jdbc:postgresql://localhost:5432/jobfit_db` | JDBC connection URL for PostgreSQL. |
-| `DATABASE_USERNAME` | Yes | `postgres` | Database username. |
-| `DATABASE_PASSWORD` | Yes | — | Database user password. |
-| `JWT_SECRET` | Yes | — | Min 64-character hex or Base64 secret key for HMAC-SHA256 tokens. |
-| `JWT_EXPIRATION_HOURS` | No | `24` | Token lifespan in hours. |
-| `FRONTEND_URL` | No | `http://localhost:5173` | Primary frontend origin for CORS. |
-| `CORS_ALLOWED_ORIGINS` | No | `*` | Comma-separated list of allowed web origins. |
-
-### 2.2. Frontend Environment Variables (`frontend`)
-
-| Variable Name | Required | Default Value | Description |
-|---|---|---|---|
-| `VITE_API_BASE_URL` | Yes | `http://localhost:8080/api/v1` | Root URL of backend API gateway. |
-
----
-
-## 3. Option A: 1-Click Local or VPS Docker Compose
-
-If running on a VPS (DigitalOcean, Hetzner, AWS EC2, or local workstation with Docker installed):
+Generate a JWT secret locally (do not commit it):
 
 ```bash
-# Clone the repository
-git clone <repo-url> jobfit-resume
-cd jobfit-resume
-
-# Configure secrets
-cp .env.example .env
-# Edit .env and enter a secure JWT_SECRET and database password
-
-# Spin up all 3 services (PostgreSQL + Spring Boot Backend + Nginx Frontend)
-docker compose up -d --build
-
-# Check status
-docker compose ps
-docker compose logs -f backend
+openssl rand -base64 48
 ```
 
-Your services will be accessible at:
-- **Frontend SPA**: `http://localhost:5173` (or `http://your-server-ip:5173`)
-- **Backend REST API**: `http://localhost:8080/api/v1`
-- **PostgreSQL Database**: `localhost:5432`
+## 2. Create the Neon database
 
----
+1. Create a PostgreSQL project in Neon and keep its default database and role.
+2. Copy the **pooled** connection details. Select SSL mode `require`.
+3. Convert the host connection string to JDBC format for Render:
 
-## 4. Option B: Cloud PaaS Deployment (Render / Railway / Neon)
-
-### Step 1: Provision Managed PostgreSQL (Neon / Supabase / Railway)
-1. Sign up at [Neon.tech](https://neon.tech) or [Supabase.com](https://supabase.com).
-2. Create a new PostgreSQL 16 project named `jobfit-resume`.
-3. Copy the JDBC connection details:
-   - Example JDBC URL: `jdbc:postgresql://ep-example-123456.us-east-2.aws.neon.tech/neondb?sslmode=require`
-   - Database User & Password
-
-> [!NOTE]
-> Flyway will automatically execute `V1__initial_schema.sql` on the very first boot of the Spring Boot application, initializing all 15 tables and canonical skills without manual SQL execution.
-
-### Step 2: Deploy Backend to Render or Railway
-1. Create a new **Web Service** connected to your GitHub repo.
-2. Set Root Directory: `backend`.
-3. Select **Docker** environment (Render/Railway detects `backend/Dockerfile`).
-4. Set Environment Variables:
-   - `SPRING_PROFILES_ACTIVE=prod`
-   - `DATABASE_URL=jdbc:postgresql://...`
-   - `DATABASE_USERNAME=...`
-   - `DATABASE_PASSWORD=...`
-   - `JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970...`
-   - `CORS_ALLOWED_ORIGINS=https://your-frontend.vercel.app`
-5. Click **Deploy**. Note your service URL (e.g. `https://jobfit-api.onrender.com`).
-
-### Step 3: Deploy Frontend to Vercel or Netlify
-1. Create a new project on [Vercel](https://vercel.com) or [Netlify](https://netlify.com).
-2. Set Root Directory: `frontend`.
-3. Framework Preset: **Vite**.
-4. Build Command: `npm run build`
-5. Output Directory: `dist`
-6. Add Environment Variable:
-   - `VITE_API_BASE_URL=https://jobfit-api.onrender.com/api/v1`
-7. Click **Deploy**.
-
----
-
-## 5. Health Checks & Verification
-
-After deployment, test the backend health and dictionary endpoint:
-```bash
-curl -I https://jobfit-api.onrender.com/api/v1/skills/dictionary
-```
-Expected response:
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
+```text
+jdbc:postgresql://<pooled-host>/<database>?sslmode=require
 ```
 
-Test CORS policy:
-```bash
-curl -I -X OPTIONS https://jobfit-api.onrender.com/api/v1/profile \
-  -H "Origin: https://your-frontend.vercel.app" \
-  -H "Access-Control-Request-Method: GET"
-```
-Expected response:
-```http
-HTTP/1.1 200 OK
-Access-Control-Allow-Origin: https://your-frontend.vercel.app
-Access-Control-Allow-Methods: GET, POST, PUT, DELETE, PATCH, OPTIONS
-```
+Set the database username and password separately in Render. The backend runs Flyway migrations at startup; do not create the application tables manually.
 
----
+## 3. Deploy the backend to Render
 
-## 6. Zero-Downtime Migration Strategy
+Create a Web Service connected to this GitHub repository:
 
-1. **Additive Schema Updates**: When adding columns, always allow `NULL` or provide explicit `DEFAULT` values so legacy backend instances don't fail during rolling updates.
-2. **Flyway Locking**: Flyway creates a lock row in `flyway_schema_history` during startup, ensuring only one backend node executes migration scripts at any time.
-3. **Database Connection Pooling**: HikariCP handles transient connection drops automatically with `maximumPoolSize: 10`, `minimumIdle: 2`, and `connectionTimeout: 30000`.
+- Root Directory: `backend`
+- Runtime: Docker
+- Dockerfile: `Dockerfile`
+- Health Check Path: `/actuator/health`
+- Region: choose a region near the Neon database
+
+Set these environment variables in Render:
+
+| Variable | Value |
+| --- | --- |
+| `SPRING_PROFILES_ACTIVE` | `prod` |
+| `DATABASE_URL` | Neon pooled JDBC URL from step 2 |
+| `DATABASE_USERNAME` | Neon database role |
+| `DATABASE_PASSWORD` | Neon role password |
+| `JWT_SECRET` | Newly generated random secret |
+| `CORS_ALLOWED_ORIGINS` | Exact Vercel production origin, for example `https://jobfit-resume.vercel.app` |
+| `SESSION_COOKIE_SECURE` | `true` |
+| `DB_POOL_MAX_SIZE` | `3` |
+| `DB_POOL_MIN_IDLE` | `0` |
+
+Let Render provide `PORT`; the Spring configuration uses it when `SERVER_PORT` is unset. Record the service URL. The Vercel rewrite is currently configured for `https://jobfit-resume-api-warcraft433.onrender.com`; if Render assigns a different service URL, update `frontend/vercel.json` before deploying the frontend.
+
+Wait for the first deployment and confirm `https://<render-service>/actuator/health` returns a healthy response. Check Render logs for a successful Flyway migration and database connection.
+
+## 4. Deploy the frontend to Vercel
+
+Create a Vercel project from the same GitHub repository:
+
+- Root Directory: `frontend`
+- Framework: Vite
+- Install Command: `npm ci`
+- Build Command: `npm run build`
+- Output Directory: `dist`
+- Hobby plan: suitable only for personal/non-commercial portfolio use
+
+The checked-in [vercel.json](../frontend/vercel.json) routes `/api/*` to the Render API and sends other paths to the React app. Confirm its API destination matches the Render service URL. Deploy once to obtain the production Vercel URL, then set Render's `CORS_ALLOWED_ORIGINS` to that exact `https://` origin and redeploy the backend.
+
+The app uses `/api/v1` by default, so no API secret or backend URL is embedded in the frontend bundle. Never put database credentials or `JWT_SECRET` in a `VITE_*` variable.
+
+## 5. Production smoke checks
+
+Run these checks against the public URLs after both services are deployed:
+
+1. Open the Vercel URL and refresh `/login`, `/dashboard`, and `/profile` directly; each should load the SPA.
+2. Register a new account, reload the page, and confirm the session remains authenticated without a token in local storage.
+3. Confirm browser developer tools show the `jobfit_token` cookie as `HttpOnly`, `Secure`, and `SameSite=Lax`; confirm the `XSRF-TOKEN` cookie is present and state-changing requests include `X-XSRF-TOKEN`.
+4. Save and reload profile data; analyze a job; generate a resume; download PDF and DOCX; create and update an application.
+5. Register a second account and confirm it cannot read the first account's jobs, profile, resumes, or applications.
+6. Log out, reload a protected URL, and confirm the app returns to login.
+7. Check Render logs for database errors and browser tools for failed `/api/*` requests, CORS errors, or mixed-content warnings.
+
+Do not publish a deployment URL as verified until these checks pass. Render free services can have a cold start after idle time, and Neon can suspend database compute when monthly limits are reached. Check provider usage dashboards periodically; upgrade compute/database if this app needs reliable availability or durable production data.

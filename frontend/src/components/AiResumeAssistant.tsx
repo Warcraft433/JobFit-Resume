@@ -35,7 +35,7 @@ export const AiResumeAssistant: React.FC<AiResumeAssistantProps> = ({
     {
       id: 'init-1',
       sender: 'assistant',
-      text: 'Hi! I am your AI Resume Assistant. I can help shorten your summary, polish bullet points, analyze target job skill gaps, or draft an application email based strictly on your verified background.',
+      text: 'Hi! I use rule-based tools to shorten your summary, polish wording, analyze job skill gaps, or draft an application email from your profile.',
     },
   ]);
 
@@ -112,10 +112,10 @@ export const AiResumeAssistant: React.FC<AiResumeAssistantProps> = ({
         <button
           onClick={() => setIsOpen(true)}
           className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-3 text-xs sm:text-sm font-bold text-white shadow-2xl shadow-brand-600/30 hover:scale-105 active:scale-95 transition-all"
-          aria-label="Open AI Resume Assistant"
+          aria-label="Open Resume Assistant"
         >
           <Sparkles className="h-4 w-4" />
-          <span>AI Resume Assistant</span>
+          <span>Resume Assistant</span>
         </button>
       )}
 
@@ -133,7 +133,7 @@ export const AiResumeAssistant: React.FC<AiResumeAssistantProps> = ({
                   Resume Assistant
                 </h3>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                  Strictly truth-preserving • Explainable AI
+                  Rule-based suggestions • Review before applying
                 </p>
               </div>
             </div>

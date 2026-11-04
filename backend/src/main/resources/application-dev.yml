@@ -15,3 +15,8 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+app:
+  jwt:
+    secret: ${JWT_SECRET:local-development-only-change-before-deploy-32-bytes-minimum}
+  cookie:
+    secure: ${SESSION_COOKIE_SECURE:false}

@@ -1,5 +1,7 @@
 package com.jobfitresume.auth.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 public class AuthResponse {
 
     private String token;
@@ -15,6 +17,7 @@ public class AuthResponse {
         this.user = user;
     }
 
+    @JsonIgnore
     public String getToken() {
         return token;
     }
@@ -23,6 +26,7 @@ public class AuthResponse {
         this.token = token;
     }
 
+    @JsonIgnore
     public String getTokenType() {
         return tokenType;
     }

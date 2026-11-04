@@ -48,13 +48,13 @@ graph TD
 |---|---|---|---|
 | **Language** | Java | 21 LTS | Pattern matching, virtual threads, modern switch expressions, LTS support. |
 | **Backend Framework** | Spring Boot | 3.3.4 | Spring Security 6, Jakarta Persistence, robust production ecosystem. |
-| **Security** | JJWT | 0.12.6 | Stateless JWT tokens, HMAC-SHA256 signing, Bearer authorization. |
+| **Security** | JJWT | 0.12.6 | Stateless JWT in an HttpOnly cookie, HMAC-SHA256 signing, CSRF protection for writes. |
 | **Document Export (PDF)** | OpenHTMLtoPDF | 1.0.10 | Pure Java, pixel-exact HTML/CSS to standard A4 PDF rendering without headless browser dependencies. |
 | **Document Export (DOCX)** | Apache POI | 5.3.0 | Native Microsoft Word OOXML document generation. |
 | **Database Migrations** | Flyway | 10.x | Deterministic SQL migrations across local, test, staging, and production. |
 | **Frontend Framework** | React + Vite | React 19, Vite 8 | Ultra-fast HMR builds, modern hooks, modular routing. |
 | **Frontend Styling** | Tailwind CSS | 3.4 | Curated HSL tokens, dark mode, responsive utility classes. |
-| **API Communication** | Axios | 1.7 | Centralized request interceptors for token injection and 401 handling. |
+| **API Communication** | Axios | 1.7 | Centralized cookie credentials, CSRF header, and 401 handling. |
 
 ---
 

@@ -139,14 +139,14 @@ export const DashboardPage: React.FC = () => {
         <section>
           {/* Hero */}
           <div className="hero">
-            <div className="eyebrow">✦ AI-POWERED RESUME STUDIO</div>
+            <div className="eyebrow">✦ RULE-BASED RESUME STUDIO</div>
             <h2>
               One profile.
               <br />
               Every opportunity.
             </h2>
             <p>
-              Tailor your resume to the job, highlight your real strengths, and apply with confidence. Your experience stays yours — the AI helps you present it better.
+              Tailor your resume to a job posting using your documented experience, skills, and education.
             </p>
             <div className="hero-actions">
               <button className="btn primary" onClick={() => navigate('/jobs')}>
@@ -209,7 +209,7 @@ export const DashboardPage: React.FC = () => {
               <span className="progress-num">{profilePct}%</span>
             </div>
             <p className="sub" style={{ margin: '9px 0 15px' }}>
-              A complete profile gives the AI more verified information to work with.
+              A complete profile gives the rule-based tools more verified information to work with.
             </p>
             <button
               className="btn secondary"

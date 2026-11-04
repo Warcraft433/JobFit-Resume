@@ -152,19 +152,45 @@ public class JobMatchingService {
         }
 
         // 4. Evaluate Education (15% of weight)
-        double educationScore = 15.0;
-        if (userEducations.isEmpty()) {
+        int requiredDegreeLevel = degreeLevel(parsed.getDegreeRequirement());
+        int candidateDegreeLevel = userEducations.stream()
+                .map(Education::getDegree)
+                .mapToInt(this::degreeLevel)
+                .max()
+                .orElse(0);
+        double educationScore;
+        if (requiredDegreeLevel == 0) {
+            educationScore = 15.0;
+            res.educationAssessment = "No explicit degree requirement was detected.";
+        } else if (candidateDegreeLevel >= requiredDegreeLevel) {
+            educationScore = 15.0;
+            res.educationAssessment = "Documented education meets the detected " + parsed.getDegreeRequirement() + " requirement.";
+        } else if (candidateDegreeLevel > 0) {
             educationScore = 5.0;
-            res.educationAssessment = "No education records found in profile. Suggested degree: " + parsed.getDegreeRequirement();
+            res.educationAssessment = "Documented education is below the detected " + parsed.getDegreeRequirement() + " requirement.";
         } else {
-            res.educationAssessment = "Candidate has " + userEducations.size() + " education record(s). Target requirement: " + parsed.getDegreeRequirement();
+            educationScore = 0.0;
+            res.educationAssessment = "No education record matching the detected " + parsed.getDegreeRequirement() + " requirement was found.";
         }
 
         // 5. Keywords & Project Relevance (10% of weight)
-        double keywordScore = 10.0;
-        if (userProjects.isEmpty()) {
-            keywordScore = 5.0;
+        Set<String> targetProjectSkills = skillDictionary.extractSkillsFromText(job.getJobDescription()).stream()
+                .map(meta -> meta.getCanonicalName().toLowerCase())
+                .collect(java.util.stream.Collectors.toSet());
+        Set<String> documentedProjectSkills = new HashSet<>();
+        for (Project project : userProjects) {
+            String projectText = String.join(" ",
+                    nullToEmpty(project.getName()), nullToEmpty(project.getDescription()),
+                    nullToEmpty(project.getProblemStatement()), nullToEmpty(project.getTechnicalStack()),
+                    nullToEmpty(project.getResponsibilities()), nullToEmpty(project.getOutcomes()));
+            skillDictionary.extractSkillsFromText(projectText).stream()
+                    .map(meta -> meta.getCanonicalName().toLowerCase())
+                    .forEach(documentedProjectSkills::add);
         }
+        long matchedProjectSkills = targetProjectSkills.stream().filter(documentedProjectSkills::contains).count();
+        double keywordScore = targetProjectSkills.isEmpty()
+                ? 0.0
+                : ((double) matchedProjectSkills / targetProjectSkills.size()) * 10.0;
 
         double totalScore = Math.min(100.0, Math.round((skillScore + experienceScore + educationScore + keywordScore) * 10.0) / 10.0);
         res.overallScore = totalScore;
@@ -192,13 +218,25 @@ public class JobMatchingService {
             if (start != null && end != null && !end.isBefore(start)) {
                 long months = java.time.temporal.ChronoUnit.MONTHS.between(start, end) + 1;
                 totalMonths += Math.max(1, months);
-            } else {
-                // Fallback for unparseable dates: estimate standard 18 months per role
-                totalMonths += 18;
             }
         }
 
-        return Math.max(1, (int) Math.round(totalMonths / 12.0));
+        return totalMonths / 12;
+    }
+
+    private int degreeLevel(String degree) {
+        if (degree == null) return 0;
+        String normalized = degree.toLowerCase(Locale.ROOT);
+        if (normalized.contains("phd") || normalized.contains("ph.d") || normalized.contains("doctor")) return 4;
+        if (normalized.contains("master") || normalized.contains("mba") || normalized.matches(".*\\bm\\.?s\\.?\\b.*")) return 3;
+        if (normalized.contains("bachelor") || normalized.contains("b.tech") || normalized.contains("btech")
+                || normalized.contains("b.e.") || normalized.matches(".*\\bb\\.?s\\.?\\b.*")) return 2;
+        if (normalized.contains("associate") || normalized.contains("diploma")) return 1;
+        return 0;
+    }
+
+    private String nullToEmpty(String value) {
+        return value == null ? "" : value;
     }
 
     private boolean isPresent(String dateStr) {

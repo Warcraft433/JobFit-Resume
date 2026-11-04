@@ -59,7 +59,7 @@ export const SettingsPage: React.FC = () => {
           <div className="resultbox">
             <b style={{ fontSize: '12px' }}>✓ Verified information only</b>
             <p className="hint">
-              The AI can rewrite and reorder verified information, but it must not fabricate skills or credentials.
+              The resume assistant uses deterministic text rules and your profile information; it does not call an AI model.
             </p>
           </div>
           <div className="resultbox">

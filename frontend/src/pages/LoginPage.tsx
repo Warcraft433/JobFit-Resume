@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { Lock, Mail, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -10,7 +10,7 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { login, register } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -23,28 +23,6 @@ export const LoginPage: React.FC = () => {
       navigate('/dashboard');
     } catch (err: any) {
       setError(err?.response?.data?.error?.details || err?.message || 'Invalid email or password.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleDemoLogin = async () => {
-    setError(null);
-    setIsSubmitting(true);
-    const demoEmail = 'alex.mercer@example.com';
-    const demoPass = 'Password123!';
-
-    try {
-      await login(demoEmail, demoPass);
-      navigate('/dashboard');
-    } catch {
-      // If demo user does not exist in local H2 database yet, auto-register and login!
-      try {
-        await register('Alex Mercer', demoEmail, demoPass);
-        navigate('/dashboard');
-      } catch (err: any) {
-        setError(err?.message || 'Demo login failed.');
-      }
     } finally {
       setIsSubmitting(false);
     }
@@ -126,18 +104,6 @@ export const LoginPage: React.FC = () => {
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
-
-          <div className="mt-6 pt-6 border-t border-slate-200 dark:border-surface-800">
-            <button
-              type="button"
-              onClick={handleDemoLogin}
-              disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 rounded-xl border border-brand-200 dark:border-brand-700/50 bg-brand-50 dark:bg-brand-950/40 py-2.5 px-4 text-xs font-semibold text-brand-700 dark:text-brand-300 hover:bg-brand-100 dark:hover:bg-brand-900/40 transition-all"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-brand-600 dark:text-brand-400" />
-              <span>Instant Demo Account (One Click)</span>
-            </button>
-          </div>
 
           <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
             Don't have an account?{' '}

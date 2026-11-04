@@ -63,7 +63,7 @@ export const TemplatesPage: React.FC = () => {
       </div>
 
       <div className="callout" style={{ marginTop: '18px' }}>
-        Template workflow: select a design → map profile fields into its existing LaTeX/Overleaf template → preview the populated resume → edit directly or ask the AI assistant → export. Template source code is never shown to job seekers.
+        Template workflow: select a design, generate a saved version from your profile, review its preview, then export the same version as PDF or DOCX.
       </div>
 
       <p className="template-note">

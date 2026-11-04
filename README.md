@@ -1,4 +1,4 @@
-# JobFit Resume — Enterprise Java Full Stack Application
+# JobFit Resume — Java Full Stack Career & Resume Platform
 
 [![Java 21 LTS](https://img.shields.io/badge/Java-21%20LTS-orange.svg)](https://www.oracle.com/java/)
 [![Spring Boot 3.3.4](https://img.shields.io/badge/Spring%20Boot-3.3.4-brightgreen.svg)](https://spring.io/projects/spring-boot)
@@ -6,7 +6,7 @@
 [![TypeScript 5.6](https://img.shields.io/badge/TypeScript-5.6-blue.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-JobFit Resume is a production-grade, multi-user web application designed to help job seekers maintain **one master career profile** and generate customized, ATS-friendly resumes for different job vacancies without repeatedly entering their information.
+JobFit Resume is a multi-user web application designed to help job seekers maintain **one master career profile**, compare it with job postings, and generate customized resumes without repeatedly entering their information. Matching and assistant features use deterministic rules; they do not call a generative AI service.
 
 ---
 
@@ -46,8 +46,8 @@ JobFit Resume is a production-grade, multi-user web application designed to help
    - Direct linkage between applications, target vacancies, and generated resume version snapshots.
    - Pipeline funnel analytics and response rate metrics.
 
-7. **Enterprise Security & Data Isolation**
-   - Stateless JWT authentication with Bearer token and HttpOnly cookie support.
+7. **Authentication & Data Isolation**
+   - Stateless JWT authentication through an HttpOnly cookie with CSRF protection.
    - BCrypt password hashing.
    - Strict multi-tenant user scoping queries preventing cross-user data leakage.
 
@@ -61,7 +61,7 @@ JobFit Resume is a production-grade, multi-user web application designed to help
                       |   Tailwind CSS + Lucide     |
                       +--------------+--------------+
                                      |
-                                REST API (JWT)
+                           REST API (cookie + CSRF)
                                      v
                       +-----------------------------+
                       |    Spring Security 6        |
@@ -121,7 +121,7 @@ cd frontend
 npm install
 npm run dev
 ```
-Frontend will be available at `http://localhost:5173`.
+Frontend will be available at `http://localhost:3000`.
 
 ---
 
@@ -148,10 +148,17 @@ npm run build
 
 ## Docker Deployment
 
-To launch the full production stack with PostgreSQL:
+To launch the local PostgreSQL stack, copy `.env.example` to `.env`, replace the database password and JWT secret, then run:
 
 ```bash
-docker-compose up --build -d
+docker compose up --build
+```
+
+## Public Deployment
+
+The portfolio deployment uses Vercel for the frontend, Render for the Spring Boot Docker service, and Neon for PostgreSQL. Vercel proxies `/api/*` to the API so browser authentication remains same-origin. Update [frontend/vercel.json](frontend/vercel.json) if the Render API URL differs from the configured service name.
+
+Deployment is not verified until the public URLs pass the checks in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Free services can sleep when idle and Neon free usage has monthly compute and storage limits.
 ```
 
 ---
@@ -162,7 +169,7 @@ Full architectural and technical references are maintained in the [`docs/`](docs
 - [Architecture & Design System](docs/ARCHITECTURE.md)
 - [Database Schema & Migrations](docs/DATABASE.md)
 - [REST API Specification](docs/API.md)
-- [Deployment Guide (Render / Railway / Neon / Vercel)](docs/DEPLOYMENT.md)
-- [Security & OWASP Compliance](docs/SECURITY.md)
+- [Deployment Guide (Vercel / Render / Neon)](docs/DEPLOYMENT.md)
+- [Security Controls](docs/SECURITY.md)
 - [Automated Testing Strategy](docs/TESTING.md)
 - [Product Roadmap & Future Work](docs/ROADMAP.md)

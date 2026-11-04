@@ -1,23 +1,10 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
-import { useAuth } from '../context/AuthContext';
 import { Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
 
 export const LandingPage: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
-  const { login } = useAuth();
-  const navigate = useNavigate();
-
-  const handleInstantDemo = async () => {
-    try {
-      await login('alex.client@example.com', 'Password123!');
-      navigate('/dashboard');
-    } catch {
-      navigate('/login');
-    }
-  };
-
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col transition-colors duration-200">
       {/* Top Header */}
@@ -30,7 +17,7 @@ export const LandingPage: React.FC = () => {
                 TailorCV
               </strong>
               <small className="text-[var(--muted)] text-[11px] block -mt-0.5">
-                AI Resume Studio
+                Resume Studio
               </small>
             </div>
           </div>
@@ -65,7 +52,7 @@ export const LandingPage: React.FC = () => {
           <div className="lg:col-span-7 space-y-6">
             <div className="eyebrow flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
-              <span>AI-POWERED RESUME STUDIO</span>
+              <span>RULE-BASED RESUME STUDIO</span>
             </div>
 
             <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[var(--text)] leading-[1.08]">
@@ -74,7 +61,7 @@ export const LandingPage: React.FC = () => {
             </h1>
 
             <p className="text-base sm:text-lg text-[var(--muted)] leading-relaxed max-w-xl">
-              Tailor your resume to the job, highlight your real strengths, and apply with confidence. Your experience stays yours — the AI helps you present it better.
+              Compare your documented experience with a job posting, highlight relevant strengths, and prepare a tailored resume without inventing credentials.
             </p>
 
             <div className="flex flex-wrap gap-3 pt-2">
@@ -82,13 +69,9 @@ export const LandingPage: React.FC = () => {
                 <span>Build your resume now</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <button
-                onClick={handleInstantDemo}
-                className="btn secondary"
-                style={{ padding: '14px 20px', fontSize: '13px' }}
-              >
-                Try Instant Demo ↗
-              </button>
+              <Link to="/login" className="btn secondary" style={{ padding: '14px 20px', fontSize: '13px' }}>
+                Sign in to your account ↗
+              </Link>
             </div>
 
             {/* Quick Proof Pills */}
@@ -193,7 +176,7 @@ export const LandingPage: React.FC = () => {
 
       {/* Footer */}
       <footer className="border-t border-[var(--border)] bg-[var(--surface)] py-8 text-center text-xs text-[var(--muted)]">
-        <p>TailorCV — AI Resume Studio · Built with Java 21, Spring Boot & React</p>
+        <p>TailorCV — Rule-Based Resume Studio · Built with Java 21, Spring Boot & React</p>
       </footer>
     </div>
   );

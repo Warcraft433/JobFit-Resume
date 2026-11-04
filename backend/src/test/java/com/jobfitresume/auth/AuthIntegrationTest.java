@@ -31,21 +31,31 @@ class AuthIntegrationTest {
 
     @Test
     void testRegisterAndLoginAndGetMe() throws Exception {
+        MvcResult csrfResult = mockMvc.perform(get("/api/v1/auth/csrf"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String csrfToken = objectMapper.readTree(csrfResult.getResponse().getContentAsString()).path("data").asText();
+        jakarta.servlet.http.Cookie csrfCookie = csrfResult.getResponse().getCookie("XSRF-TOKEN");
         RegisterRequest registerReq = new RegisterRequest("Alice Smith", "alice@example.com", "Password123!");
 
         // 1. Register User
         MvcResult registerResult = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .header("X-XSRF-TOKEN", csrfToken)
+                        .cookie(csrfCookie)
                         .content(objectMapper.writeValueAsString(registerReq)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data.user.email").value("alice@example.com"))
-                .andExpect(jsonPath("$.data.token").isNotEmpty())
+                .andExpect(jsonPath("$.data.token").doesNotExist())
+                .andExpect(header().exists("Set-Cookie"))
                 .andReturn();
 
         // 2. Reject duplicate email
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .header("X-XSRF-TOKEN", csrfToken)
+                        .cookie(csrfCookie)
                         .content(objectMapper.writeValueAsString(registerReq)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false));
@@ -54,18 +64,17 @@ class AuthIntegrationTest {
         LoginRequest loginReq = new LoginRequest("alice@example.com", "Password123!");
         MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .header("X-XSRF-TOKEN", csrfToken)
+                        .cookie(csrfCookie)
                         .content(objectMapper.writeValueAsString(loginReq)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.token").isNotEmpty())
+                .andExpect(jsonPath("$.data.token").doesNotExist())
                 .andReturn();
 
-        String responseJson = loginResult.getResponse().getContentAsString();
-        String token = objectMapper.readTree(responseJson).path("data").path("token").asText();
-
-        // 4. Access /auth/me with Bearer token
+        // 4. Access /auth/me with the HttpOnly session cookie
         mockMvc.perform(get("/api/v1/auth/me")
-                        .header("Authorization", "Bearer " + token))
+                        .cookie(loginResult.getResponse().getCookie("jobfit_token")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.email").value("alice@example.com"))
                 .andExpect(jsonPath("$.data.fullName").value("Alice Smith"));

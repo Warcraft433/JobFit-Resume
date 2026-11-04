@@ -210,9 +210,9 @@ export const ResumeBuilderPage: React.FC = () => {
         <div>
           <div className="eyebrow">STEP 02 · BUILD YOUR DOCUMENT</div>
           <h1>Resume workspace</h1>
-          <p>Edit the preview directly, select a template and prepare a clean, professional export.</p>
+          <p>Review the saved resume version, select a template and export the same content to PDF or Word.</p>
         </div>
-        <span className="pill red">Editable preview</span>
+        <span className="pill red">Saved version</span>
       </div>
 
       <div className="content-layout">
@@ -221,32 +221,32 @@ export const ResumeBuilderPage: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
             <div>
               <h2>Live resume preview</h2>
-              <p className="sub" style={{ marginBottom: 0 }}>Click text in the document to edit it.</p>
+              <p className="sub" style={{ marginBottom: 0 }}>This preview reflects the saved version used for exports.</p>
             </div>
             <span className="pill blue">ATS-first</span>
           </div>
 
           <div style={{ marginTop: '17px' }}>
             <div className="resume-paper" id="paper">
-              <h2 contentEditable suppressContentEditableWarning>
+              <h2>
                 {previewName}
               </h2>
 
-              <div className="contact" contentEditable suppressContentEditableWarning>
+              <div className="contact">
                 {previewContactLine}
               </div>
 
               <div className="line" style={{ background: paperColor }}></div>
 
               <h3>PROFESSIONAL SUMMARY</h3>
-              <p contentEditable suppressContentEditableWarning>
+              <p>
                 {content?.professionalSummary ||
                   profile?.professionalSummary ||
                   'Add your professional summary in My Profile or synthesize a tailored resume from the Job Analyzer.'}
               </p>
 
               <h3>CORE SKILLS</h3>
-              <p contentEditable suppressContentEditableWarning>
+              <p>
                 {content?.primarySkills && content.primarySkills.length > 0
                   ? [...content.primarySkills, ...(content.secondarySkills || [])].join(' · ')
                   : skills.length > 0
@@ -258,33 +258,33 @@ export const ResumeBuilderPage: React.FC = () => {
               {content?.experiences && content.experiences.length > 0 ? (
                 content.experiences.map((exp: any, i: number) => (
                   <div key={i} style={{ marginBottom: '12px' }}>
-                    <div className="role" contentEditable suppressContentEditableWarning>
+                    <div className="role">
                       {exp.jobTitle} — {exp.employer} <span className="date">{exp.startDate} — {exp.currentRole ? 'Present' : exp.endDate}</span>
                     </div>
                     {exp.bulletPoints && exp.bulletPoints.length > 0 ? (
                       <ul>
                         {exp.bulletPoints.map((bp: string, bi: number) => (
-                          <li key={bi} contentEditable suppressContentEditableWarning>
+                          <li key={bi}>
                             {bp}
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p contentEditable suppressContentEditableWarning>{exp.description}</p>
+                      <p>{exp.description}</p>
                     )}
                   </div>
                 ))
               ) : experiences.length > 0 ? (
                 experiences.map((exp: any, i: number) => (
                   <div key={i} style={{ marginBottom: '12px' }}>
-                    <div className="role" contentEditable suppressContentEditableWarning>
+                    <div className="role">
                       {exp.jobTitle} — {exp.employer} <span className="date">{exp.startDate} — {exp.currentRole ? 'Present' : exp.endDate}</span>
                     </div>
-                    <p contentEditable suppressContentEditableWarning>{exp.description || 'Key contributor to system development and operational improvements.'}</p>
+                    <p>{exp.description || 'Key contributor to system development and operational improvements.'}</p>
                   </div>
                 ))
               ) : (
-                <p style={{ color: 'var(--muted)', fontStyle: 'italic', fontSize: '12px' }} contentEditable suppressContentEditableWarning>
+                <p style={{ color: 'var(--muted)', fontStyle: 'italic', fontSize: '12px' }}>
                   No work experience records added yet. Add your experience in My Profile to auto-populate here.
                 </p>
               )}
@@ -293,23 +293,23 @@ export const ResumeBuilderPage: React.FC = () => {
               {content?.projects && content.projects.length > 0 ? (
                 content.projects.map((p: any, i: number) => (
                   <div key={i} style={{ marginBottom: '10px' }}>
-                    <div className="role" contentEditable suppressContentEditableWarning>
+                    <div className="role">
                       {p.name} {p.technicalStack && `· ${p.technicalStack}`}
                     </div>
-                    <p contentEditable suppressContentEditableWarning>{p.description}</p>
+                    <p>{p.description}</p>
                   </div>
                 ))
               ) : projects.length > 0 ? (
                 projects.map((p: any, i: number) => (
                   <div key={i} style={{ marginBottom: '10px' }}>
-                    <div className="role" contentEditable suppressContentEditableWarning>
+                    <div className="role">
                       {p.name} {p.technicalStack && `· ${p.technicalStack}`}
                     </div>
-                    <p contentEditable suppressContentEditableWarning>{p.description}</p>
+                    <p>{p.description}</p>
                   </div>
                 ))
               ) : (
-                <p style={{ color: 'var(--muted)', fontStyle: 'italic', fontSize: '12px' }} contentEditable suppressContentEditableWarning>
+                <p style={{ color: 'var(--muted)', fontStyle: 'italic', fontSize: '12px' }}>
                   No projects added yet. Add your key projects in My Profile.
                 </p>
               )}
@@ -317,20 +317,20 @@ export const ResumeBuilderPage: React.FC = () => {
               <h3>EDUCATION & CERTIFICATIONS</h3>
               {content?.educations && content.educations.length > 0 ? (
                 content.educations.map((edu: any, i: number) => (
-                  <p key={i} contentEditable suppressContentEditableWarning>
+                  <p key={i}>
                     {edu.degree} in {edu.fieldOfStudy} — {edu.institution} ({edu.startDate} — {edu.endDate})
                     {edu.grade && ` · CGPA: ${edu.grade}`}
                   </p>
                 ))
               ) : educations.length > 0 ? (
                 educations.map((edu: any, i: number) => (
-                  <p key={i} contentEditable suppressContentEditableWarning>
+                  <p key={i}>
                     {edu.degree} in {edu.fieldOfStudy} — {edu.institution} ({edu.startDate} — {edu.endDate})
                     {edu.gradeValue && (edu.showGradeOnResume ?? true) && ` · ${edu.gradeType || 'CGPA'}: ${edu.gradeValue}`}
                   </p>
                 ))
               ) : (
-                <p style={{ color: 'var(--muted)', fontStyle: 'italic', fontSize: '12px' }} contentEditable suppressContentEditableWarning>
+                <p style={{ color: 'var(--muted)', fontStyle: 'italic', fontSize: '12px' }}>
                   No education records added yet. Add your educational qualifications in My Profile.
                 </p>
               )}
@@ -368,7 +368,7 @@ export const ResumeBuilderPage: React.FC = () => {
           </div>
 
           <p className="hint" style={{ marginTop: '12px' }}>
-            For DOCX export and production PDF generation, connect a document-generation library or backend service.
+            PDF and DOCX exports are generated from this saved resume version by the backend.
           </p>
         </section>
 

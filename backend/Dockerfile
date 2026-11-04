@@ -22,12 +22,11 @@ USER spring:spring
 # Copy compiled artifact from build stage
 COPY --from=build --chown=spring:spring /app/target/backend-1.0.0.jar app.jar
 
-ENV SERVER_PORT=8080
 ENV SPRING_PROFILES_ACTIVE=prod
 
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD wget --quiet --tries=1 --spider http://localhost:8080/api/v1/skills/dictionary || exit 1
+  CMD wget --quiet --tries=1 --spider http://localhost:${PORT:-8080}/actuator/health || exit 1
 
 ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]

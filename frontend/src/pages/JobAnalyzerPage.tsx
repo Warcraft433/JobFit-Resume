@@ -15,6 +15,7 @@ export const JobAnalyzerPage: React.FC = () => {
   const [company, setCompany] = useState<string>('TechCorp');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<any | null>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [jobs, setJobs] = useState<any[]>([]);
 
   const navigate = useNavigate();
@@ -42,6 +43,8 @@ export const JobAnalyzerPage: React.FC = () => {
       return;
     }
     setIsAnalyzing(true);
+    setAnalysisError(null);
+    setAnalysis(null);
     try {
       // 1. Create or save vacancy in backend
       const createRes = await apiClient.post<ApiResponse<any>>('/jobs', {
@@ -58,20 +61,15 @@ export const JobAnalyzerPage: React.FC = () => {
         if (anRes.data.success) setAnalysis(anRes.data.data);
         fetchJobs();
       }
-    } catch {
-      // Fallback local analysis demonstration if backend is unreachable
-      setAnalysis({
-        matchScore: 82,
-        matchedSkills: ['React', 'JavaScript', 'HTML & CSS', 'REST APIs', 'Git'],
-        missingSkills: ['TypeScript', 'Testing', 'Docker'],
-      });
+    } catch (error: any) {
+      setAnalysisError(error?.response?.data?.message || 'The job could not be analyzed. Check the connection and try again.');
     } finally {
       setIsAnalyzing(false);
     }
   };
 
-  const matchedList = analysis?.matchedSkills || ['React', 'JavaScript', 'HTML & CSS'];
-  const missingList = analysis?.missingSkills || ['TypeScript', 'Testing'];
+  const matchedList: string[] = analysis?.matchedSkills || [];
+  const missingList: string[] = analysis?.missingSkills || [];
 
   return (
     <div>
@@ -176,6 +174,8 @@ export const JobAnalyzerPage: React.FC = () => {
           <h2>What the analysis reveals</h2>
           <p className="sub">A clear comparison, not a promise of ATS scores or interview outcomes.</p>
 
+          {analysisError && <div className="callout" role="alert">{analysisError}</div>}
+
           <div className="resultbox">
             <h3>✓ Matched skills</h3>
             <div className="chips">
@@ -184,6 +184,7 @@ export const JobAnalyzerPage: React.FC = () => {
                   {s}
                 </span>
               ))}
+              {analysis && matchedList.length === 0 && <span className="hint">No matching skills were detected.</span>}
             </div>
           </div>
 
@@ -195,14 +196,15 @@ export const JobAnalyzerPage: React.FC = () => {
                   {s}
                 </span>
               ))}
+              {analysis && missingList.length === 0 && <span className="hint">No missing skills were detected.</span>}
             </div>
             <p className="hint" style={{ margin: '10px 0 0' }}>
-              These are requirements detected from the posting. The AI will never invent them unless they are confirmed in your profile.
+              These are requirements detected from the posting. Resume generation only uses information in your profile.
             </p>
           </div>
 
           <div className="callout">
-            The resume generator will prioritize verified skills and relevant experience, while clearly flagging gaps.
+            The rule-based resume generator prioritizes documented skills and relevant experience, while clearly flagging gaps.
           </div>
 
           {analysis && (

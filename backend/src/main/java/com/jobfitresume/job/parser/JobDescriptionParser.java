@@ -142,7 +142,7 @@ public class JobDescriptionParser {
             if (match.contains("associate")) return "Associate Degree";
             return "Degree in Computer Science or Related Field";
         }
-        return "Bachelor's Degree preferred or equivalent experience";
+        return "Not Specified";
     }
 
     private String[] splitSections(String text) {
