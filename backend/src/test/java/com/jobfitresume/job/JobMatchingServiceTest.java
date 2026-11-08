@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class JobMatchingServiceTest {
 
@@ -54,6 +55,19 @@ class JobMatchingServiceTest {
     }
 
     @Test
+    void overlappingRolesAreCountedOnlyOnceForExperienceCoverage() {
+        com.jobfitresume.experience.Experience first = new com.jobfitresume.experience.Experience();
+        first.setStartDate("2020-01"); first.setEndDate("2021-12");
+        com.jobfitresume.experience.Experience second = new com.jobfitresume.experience.Experience();
+        second.setStartDate("2021-01"); second.setEndDate("2022-12");
+        JobMatchingService service = createService(List.of(first, second), List.of(), List.of());
+        Job job = new Job();
+        job.setJobDescription("Requirements:\n4 years of experience required.");
+        JobMatchingService.MatchingResult result = service.evaluate(userId, job);
+        assertEquals("Experience gap: 3 year(s) documented vs 4+ years required.", result.experienceAssessment);
+    }
+
+    @Test
     void educationScoreChecksDegreeLevelInsteadOfRecordExistence() {
         Education education = new Education();
         education.setDegree("Bachelor of Science");
@@ -65,6 +79,15 @@ class JobMatchingServiceTest {
         JobMatchingService.MatchingResult result = service.evaluate(userId, job);
 
         assertEquals(5.0, result.breakdown.get("education"));
+    }
+
+    @Test
+    void doesNotInventScoreWhenPostingHasNoRecognizedCriteria() {
+        JobMatchingService service = createService(List.of(), List.of(), List.of());
+        Job job = new Job();
+        job.setJobDescription("We value curiosity and a positive attitude.");
+        JobMatchingService.MatchingResult result = service.evaluate(userId, job);
+        assertNull(result.overallScore);
     }
 
     @SuppressWarnings("unchecked")
@@ -82,7 +105,9 @@ class JobMatchingServiceTest {
                 Map.of("findByUserIdOrderByDisplayOrderAscCreatedAtDesc", projects));
         SkillRepository skillRepository = repository(SkillRepository.class, Map.of());
         return new JobMatchingService(new JobDescriptionParser(dictionary), dictionary, userSkills,
-                experienceRepository, educationRepository, projectRepository, skillRepository);
+                experienceRepository, educationRepository, projectRepository, skillRepository,
+                repository(com.jobfitresume.certification.CertificationRepository.class, Map.of()),
+                repository(com.jobfitresume.achievement.AchievementRepository.class, Map.of()));
     }
 
     @SuppressWarnings("unchecked")

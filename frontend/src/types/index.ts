@@ -68,6 +68,17 @@ export type SkillCategory =
   | 'CLOUD_DEVOPS'
   | 'DEV_TOOLS'
   | 'SOFT_SKILL'
+  | 'DATA_ANALYTICS'
+  | 'FINANCE'
+  | 'FINANCE_OPERATIONS'
+  | 'MARKETING'
+  | 'SALES'
+  | 'CUSTOMER_SUCCESS'
+  | 'HUMAN_RESOURCES'
+  | 'PRODUCT_DESIGN'
+  | 'PRODUCT'
+  | 'OPERATIONS'
+  | 'TRANSFERABLE'
   | 'OTHER';
 
 export interface UserSkill {

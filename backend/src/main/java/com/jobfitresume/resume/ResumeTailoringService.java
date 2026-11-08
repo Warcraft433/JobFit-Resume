@@ -82,8 +82,7 @@ public class ResumeTailoringService {
             if (p.getContactEmail() != null && !p.getContactEmail().isEmpty()) {
                 contact.email = p.getContactEmail();
             }
-            contact.headline = p.getProfessionalHeadline() != null ? p.getProfessionalHeadline()
-                    : (targetJob != null ? targetJob.getJobTitle() : "Software Engineer");
+            contact.headline = p.getProfessionalHeadline() != null ? p.getProfessionalHeadline() : "";
             contact.phone = p.getPhone() != null ? p.getPhone() : "";
             String loc = "";
             if (p.getCity() != null) loc += p.getCity();
@@ -98,9 +97,6 @@ public class ResumeTailoringService {
             String baseSummary = p.getProfessionalSummary();
             if (baseSummary != null && !baseSummary.trim().isEmpty()) {
                 model.setProfessionalSummary(baseSummary.trim());
-            } else if (targetJob != null) {
-                model.setProfessionalSummary("Results-driven professional with strong technical foundations and hands-on full stack development experience. Dedicated to architecting robust, scalable software solutions aligned with "
-                        + targetJob.getCompany() + "'s engineering standards as a " + targetJob.getJobTitle() + ".");
             }
         }
 
@@ -213,6 +209,7 @@ public class ResumeTailoringService {
             item.endDate = ed.getEndDate();
             item.currentlyStudying = ed.isCurrentlyStudying();
             item.grade = ed.isShowGradeOnResume() && ed.getGradeValue() != null ? ed.getGradeValue() : "";
+            item.coursework = ed.getCoursework() != null ? ed.getCoursework() : "";
             eduItems.add(item);
         }
         model.setEducations(eduItems);

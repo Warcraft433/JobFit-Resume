@@ -105,9 +105,25 @@ All REST endpoints in JobFit Resume follow standardized conventions:
   ```
 - **Response**: `200 OK`
 
+### 2.5. Delete Account
+- **Endpoint**: `DELETE /api/v1/auth/account`
+- **Access**: Authenticated cookie; include the CSRF header and the current password.
+- **Request Body**: `{ "currentPassword": "Password123!" }`
+- **Behavior**: Verifies the password, deletes the user and rows covered by database cascades, and expires the authentication cookie.
+
+### 2.6. CSRF Token
+- **Endpoint**: `GET /api/v1/auth/csrf`
+- **Access**: Public; returns a token in `data` and sets `XSRF-TOKEN`.
+
 ---
 
 ## 3. Career Profile & Completeness (`/api/v1/profile`)
+
+## Job analysis response notes
+
+`POST /api/v1/jobs/{id}/analyze` returns the existing analysis fields and adds `coverage`, `unclassifiedRequirements`, `legacyResult`, and `scoreDisclaimer`. Each catalogued requirement includes `matchStatus` (`MATCHED` or `GAP`) and `evidenceSources`; uncatalogued extracted bullet requirements are `NOT_EVALUATED`. A source identifies a user-provided record type, record ID, label, and excerpt. These records are not externally verified.
+
+`matchScore` is nullable. It is `null` when the posting provides no recognized criteria. `scoreBreakdown` includes only detected/applicable dimensions; the historical 50/25/15/10 weights are retained and normalized across dimensions that apply. The score is heuristic guidance, not an ATS or hiring prediction. Analyses saved before parser version 2 are marked legacy and do not claim evidence mapping.
 
 ### 3.1. Get User Profile
 - **Endpoint**: `GET /api/v1/profile`

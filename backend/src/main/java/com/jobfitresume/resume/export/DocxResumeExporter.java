@@ -228,6 +228,13 @@ public class DocxResumeExporter {
                     eInst.setFontFamily("Arial");
                     String gradeStr = (edu.grade != null && !edu.grade.isEmpty()) ? " [CGPA/Grade: " + edu.grade + "]" : "";
                     eInst.setText(" — " + edu.institution + gradeStr + " (" + edu.startDate + " – " + (edu.currentlyStudying ? "Present" : edu.endDate) + ")");
+                    if (edu.coursework != null && !edu.coursework.isBlank()) {
+                        XWPFParagraph courseworkPara = document.createParagraph();
+                        XWPFRun courseworkRun = courseworkPara.createRun();
+                        courseworkRun.setFontSize(9);
+                        courseworkRun.setFontFamily("Arial");
+                        courseworkRun.setText("Relevant coursework: " + edu.coursework);
+                    }
                 }
             }
 

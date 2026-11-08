@@ -139,6 +139,7 @@ export const ProfilePage: React.FC = () => {
     gradeType: 'CGPA',
     gradeValue: '',
     showGradeOnResume: true,
+    coursework: '',
   });
 
   // Skill combobox states
@@ -344,6 +345,7 @@ export const ProfilePage: React.FC = () => {
         gradeType: 'CGPA',
         gradeValue: '',
         showGradeOnResume: true,
+        coursework: '',
       });
       fetchAllProfileData();
       showNotification('Education added!');
@@ -851,6 +853,7 @@ export const ProfilePage: React.FC = () => {
                       {edu.degree} {edu.fieldOfStudy && `in ${edu.fieldOfStudy}`}
                     </h4>
                     <p className="text-sm text-brand-600 dark:text-brand-400 font-medium">{edu.institution}</p>
+                    {edu.coursework && <p className="text-xs text-[var(--muted)]">Relevant coursework: {edu.coursework}</p>}
                     <p className="text-xs text-[var(--muted)]">
                       {edu.startDate} – {edu.currentlyStudying ? 'Present' : edu.endDate}
                     </p>
@@ -1277,6 +1280,18 @@ export const ProfilePage: React.FC = () => {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-medium mb-1">Relevant coursework</label>
+                <textarea
+                  rows={2}
+                  value={newEdu.coursework}
+                  onChange={(e) => setNewEdu({ ...newEdu, coursework: e.target.value })}
+                  placeholder="e.g. Data Structures, Financial Accounting, Consumer Research"
+                  className="w-full rounded-xl border border-[var(--border)] p-2.5 text-xs focus:border-brand-500 focus:outline-none"
+                />
+                <p className="text-[10px] text-[var(--muted)]">Add completed coursework that helps show fresher or career-change evidence.</p>
+              </div>
+
               {/* CGPA / Grade Input Box with Show / Hide Option */}
               <div className="p-3.5 rounded-xl border border-slate-200 dark:border-surface-700 bg-slate-50 dark:bg-surface-950 space-y-2.5">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
@@ -1350,7 +1365,7 @@ export const ProfilePage: React.FC = () => {
       {showModal === 'skill' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
-            <h3 className="text-lg font-bold mb-1">Add Technical Skill</h3>
+            <h3 className="text-lg font-bold mb-1">Add Skill</h3>
             <p className="text-xs text-[var(--muted)] mb-4">
               Type the first letter to filter popular skills or add your own custom skill.
             </p>
@@ -1440,6 +1455,18 @@ export const ProfilePage: React.FC = () => {
                   <option value="CLOUD_DEVOPS">Cloud / DevOps</option>
                   <option value="DEV_TOOLS">Dev Tools</option>
                   <option value="SOFT_SKILL">Soft Skill</option>
+                  <option value="DATA_ANALYTICS">Data & Analytics</option>
+                  <option value="FINANCE">Finance</option>
+                  <option value="FINANCE_OPERATIONS">Finance Operations</option>
+                  <option value="MARKETING">Marketing</option>
+                  <option value="SALES">Sales</option>
+                  <option value="CUSTOMER_SUCCESS">Customer Success</option>
+                  <option value="HUMAN_RESOURCES">Human Resources</option>
+                  <option value="PRODUCT_DESIGN">Product Design</option>
+                  <option value="PRODUCT">Product</option>
+                  <option value="OPERATIONS">Operations</option>
+                  <option value="TRANSFERABLE">Transferable Skills</option>
+                  <option value="OTHER">Other</option>
                 </select>
               </div>
 

@@ -24,7 +24,7 @@ public class JobAnalysis {
     @Column(name = "analysis_json", nullable = false, columnDefinition = "TEXT")
     private String analysisJson;
 
-    @Column(name = "match_score", nullable = false)
+    @Column(name = "match_score")
     private Double matchScore;
 
     @Column(name = "created_at", nullable = false, updatable = false)

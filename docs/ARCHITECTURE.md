@@ -69,10 +69,12 @@ The system maintains a canonical catalog of 200+ skills with regex alias recogni
 
 ### 3.2. Explainable Weighted Matching Algorithm
 When a vacancy description is analyzed:
-1. **Technical & Soft Skills Match (50% weight)**: Compares required canonical skills extracted from the vacancy against the candidate's documented skills.
-2. **Experience Threshold Match (25% weight)**: Regex extracts minimum years of experience and compares against candidate's cumulative work history.
-3. **Education Level Match (15% weight)**: Extracts degree levels (Bachelor's, Master's, PhD) and verifies candidate records.
-4. **Domain Keywords & Projects (10% weight)**: Evaluates overlap between project tech stacks and the job posting.
+1. **Skill coverage (50% weight)**: Compares recognized required skills with evidence from saved skills, experience, education/coursework, projects, certifications, and achievements.
+2. **Experience threshold (25% weight)**: Compares explicit years requirements with the union of valid work-experience month ranges. Projects never add employment years.
+3. **Education level (15% weight)**: Compares explicit degree requirements with saved education records.
+4. **Project keywords (10% weight)**: Compares recognized posting skills with skills found in saved project records.
+
+Only dimensions detected in the posting contribute to the normalized score; no score is returned when nothing recognized can be compared. Per-requirement results cite candidate-provided profile records, mark unsupported extracted bullet requirements as `NOT_EVALUATED`, and describe scores as heuristic guidance. The parser and resume assistant are deterministic; they do not call an AI provider or reproduce an employer's ATS.
 
 ### 3.3. Deterministic Resume Tailoring
 The tailoring engine ranks projects based on technology overlap with the job posting, prioritizes matching skills at the top of the resume, and synthesizes an aligned professional summary. Crucially, the engine is **truth-preserving**: it never fabricates false employment history or degrees.

@@ -7,6 +7,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.io.ByteArrayInputStream;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -61,7 +65,22 @@ class ResumeExportTest {
         edu.institution = "University of Washington";
         edu.startDate = "2014";
         edu.endDate = "2018";
+        edu.coursework = "Data Structures and Database Systems";
         testModel.setEducations(List.of(edu));
+    }
+
+    @Test
+    void courseworkInSavedResumeContentAppearsInPdfAndDocxExports() throws Exception {
+        byte[] pdfBytes = pdfExporter.exportToPdf(testModel, "classic");
+        try (PDDocument pdf = PDDocument.load(pdfBytes)) {
+            assertTrue(new PDFTextStripper().getText(pdf).contains("Data Structures and Database Systems"));
+        }
+
+        byte[] docxBytes = docxExporter.exportToDocx(testModel);
+        try (XWPFDocument docx = new XWPFDocument(new ByteArrayInputStream(docxBytes))) {
+            String exportedText = docx.getParagraphs().stream().map(p -> p.getText()).reduce("", (a, b) -> a + " " + b);
+            assertTrue(exportedText.contains("Data Structures and Database Systems"));
+        }
     }
 
     @Test

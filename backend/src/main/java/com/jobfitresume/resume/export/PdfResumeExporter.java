@@ -218,6 +218,9 @@ public class PdfResumeExporter {
                     sb.append(" (").append(escape(edu.grade)).append(")");
                 }
                 sb.append("</div>");
+                if (edu.coursework != null && !edu.coursework.isBlank()) {
+                    sb.append("<div class=\"item-sub\">Relevant coursework: ").append(escape(edu.coursework)).append("</div>");
+                }
                 sb.append("</div>");
             }
             sb.append("</div>");

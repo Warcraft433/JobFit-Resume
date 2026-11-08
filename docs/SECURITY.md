@@ -39,7 +39,7 @@ graph TD
 
 ### 2.3. Cookie and CSRF Handling
 - The browser receives the JWT in an HttpOnly `jobfit_token` cookie; the JWT is omitted from the JSON response.
-- Production cookies use `Secure` and `SameSite=Lax`. The frontend and API share one browser origin through the Vercel API rewrite.
+- Local HTTP cookies set `Secure=false`; deployments must set `SESSION_COOKIE_SECURE=true` and serve the browser over HTTPS. Use `SameSite=Lax` for the current same-site frontend/API arrangement. No public deployment is currently asserted by this repository.
 - The API issues an `XSRF-TOKEN` cookie and returns the corresponding value from `GET /api/v1/auth/csrf`. State-changing requests must echo it in `X-XSRF-TOKEN`.
 
 ### 2.4. Stateless Session Management
@@ -63,7 +63,7 @@ A core tenet of JobFit Resume is that **no user can ever view, modify, or delete
    Optional<Job> findByIdAndUserId(UUID id, UUID userId);
    boolean existsByIdAndUserId(UUID id, UUID userId);
    ```
-3. **Automated Security Verification**: `UserIsolationIntegrationTest.java` verifies that a second authenticated user cannot retrieve, delete, or list another user's job.
+3. **Automated Security Verification**: `UserIsolationIntegrationTest.java` verifies that a second authenticated user cannot retrieve, delete, or list another user's saved job. Broader per-entity isolation coverage remains an improvement area.
 
 ---
 

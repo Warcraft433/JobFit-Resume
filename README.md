@@ -1,175 +1,130 @@
-# JobFit Resume — Java Full Stack Career & Resume Platform
+# JobFit Resume
 
-[![Java 21 LTS](https://img.shields.io/badge/Java-21%20LTS-orange.svg)](https://www.oracle.com/java/)
-[![Spring Boot 3.3.4](https://img.shields.io/badge/Spring%20Boot-3.3.4-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![React 19](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
-[![TypeScript 5.6](https://img.shields.io/badge/TypeScript-5.6-blue.svg)](https://www.typescriptlang.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+JobFit Resume is a local-first, multi-user job-search workspace built with Java and React. It helps a candidate keep one structured career profile, compare that profile with a job posting, see which saved records support each detected requirement, and carry the result into a tailored resume and application tracker.
 
-JobFit Resume is a multi-user web application designed to help job seekers maintain **one master career profile**, compare it with job postings, and generate customized resumes without repeatedly entering their information. Matching and assistant features use deterministic rules; they do not call a generative AI service.
+The project focuses on a practical candidate problem: job descriptions are dense and inconsistent, and applicants often receive little feedback. It makes the parts a candidate can control easier to inspect: relevant evidence, gaps, uncategorized requirements, and application progress. It does not predict hiring outcomes or claim to reproduce an employer's ATS.
 
----
+## Features
 
-## Key Features
+- Career profile for skills, work and internship experience, education, projects, certifications, achievements, and contact links.
+- Job description analysis with a deterministic skill catalog spanning technology, data, finance, marketing, sales, customer success, HR, product/design, operations, project management, and transferable skills.
+- Requirement-level `MATCHED`, `GAP`, and `NOT_EVALUATED` states, with citations to user-provided profile records and coverage counts for requirements the current catalog cannot classify.
+- Heuristic fit score across applicable dimensions only. Scores are omitted when a posting contains no recognized criteria; they are guidance, not ATS scores or hiring predictions.
+- Profile-grounded resume generation with PDF and DOCX exports, plus saved resume versions.
+- Application tracker for saved roles and progress through the job-search pipeline.
+- Cookie-only JWT browser authentication, CSRF checks on state-changing requests, password change, account deletion with password confirmation, and user-scoped records.
 
-1. **Comprehensive Career Profile (Single Source of Truth)**
-   - Maintain master records for personal contact details, work history, degrees, technical skills, projects, and certifications.
-   - Dynamic profile completeness engine calculating real-time readiness scores with actionable suggestions.
+All analysis and resume assistance is deterministic. No generative AI provider, job-board scraping, external profile connection, or file upload is used. Profile evidence is supplied by the candidate and is not independently verified.
 
-2. **Rule-Based Job Description Analyzer & Matcher**
-   - Deterministic NLP parser extracting technical & soft skills, years of experience, and degree requirements from raw job descriptions.
-   - **Explainable Weighted Scoring**:
-     - **50%** Technical & Soft Skills Match
-     - **25%** Experience Requirements Match
-     - **15%** Education Degree Match
-     - **10%** Domain Keywords & Project Relevance
-   - Clear visual breakdown of matching skills vs. missing requirements.
+## Technology and architecture
 
-3. **Curated Skills Gap & Learning Recommendations**
-   - Automatically identifies missing skills from the target vacancy.
-   - Provides rule-based learning paths with official documentation, core concepts, estimated study times, and practice project ideas.
+| Area | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, React Router, Axios |
+| API | Java 21, Spring Boot 3, Spring Security, Spring Data JPA |
+| Database | PostgreSQL 16 for the local full-stack setup; H2 for quick development and automated tests |
+| Schema | Flyway versioned SQL migrations |
+| Documents | OpenHTMLtoPDF for PDF; Apache POI for DOCX |
+| Local orchestration | Docker Compose: PostgreSQL, Spring Boot, Nginx-served frontend |
 
-4. **Truth-Preserving Resume Tailoring Engine**
-   - Ranks and selects the candidate's most relevant projects and experience bullets for each vacancy.
-   - Formulates tailored professional summaries aligned with the target job title.
-   - Strictly truth-preserving: never hallucinates or fabricates fake credentials.
+The browser calls the versioned REST API through `/api/v1`. Spring Security reads the JWT only from the HttpOnly `jobfit_token` cookie. The API also issues an `XSRF-TOKEN`; the frontend sends it as `X-XSRF-TOKEN` on state-changing requests. Services obtain the user identity from the security context and query records by that user ID. Flyway owns schema changes; Hibernate validates the migrated schema at startup.
 
-5. **Dual High-Fidelity Document Generation**
-   - **A4 PDF Export**: Pure Java layout engine using **OpenHTMLtoPDF** supporting 3 distinct templates:
-     - *Classic ATS*: Clean single-column, standard serif/sans fonts, zero graphics.
-     - *Modern Professional*: Contemporary accent bar, clean dividers, sleek typography.
-     - *Compact Technical*: High information density, categorized skill matrix, project focus.
-   - **Word DOCX Export**: Native Microsoft Word document generation using **Apache POI**.
-
-6. **Interactive Job Application Pipeline Tracker**
-   - Kanban board and list views with stages: `SAVED`, `PREPARING`, `APPLIED`, `INTERVIEW`, `OFFER`, `REJECTED`, `WITHDRAWN`.
-   - Direct linkage between applications, target vacancies, and generated resume version snapshots.
-   - Pipeline funnel analytics and response rate metrics.
-
-7. **Authentication & Data Isolation**
-   - Stateless JWT authentication through an HttpOnly cookie with CSRF protection.
-   - BCrypt password hashing.
-   - Strict multi-tenant user scoping queries preventing cross-user data leakage.
-
----
-
-## Architecture Overview
-
-```
-                      +-----------------------------+
-                      |   React 19 + TypeScript     |
-                      |   Tailwind CSS + Lucide     |
-                      +--------------+--------------+
-                                     |
-                           REST API (cookie + CSRF)
-                                     v
-                      +-----------------------------+
-                      |    Spring Security 6        |
-                      +--------------+--------------+
-                                     |
-       +-----------------------------+-----------------------------+
-       |                             |                             |
-       v                             v                             v
-+--------------+              +--------------+              +--------------+
-| Auth & User  |              | Job Analyzer |              | Resume & Doc |
-| Controllers  |              | & Matcher    |              | Generation   |
-+-------+------+              +-------+------+              +-------+------+
-        |                             |                             |
-        |                             v                             |
-        |                     +--------------+                      |
-        |                     | Skill Dict & |                      |
-        |                     | Token Parser |                      |
-        |                     +--------------+                      |
-        |                                                           v
-        |                                                   +--------------+
-        |                                                   | OpenHTMLtoPDF|
-        |                                                   |  Apache POI  |
-        |                                                   +--------------+
-        |                                                           |
-        +-----------------------------+-----------------------------+
-                                      |
-                                      v
-                      +-----------------------------+
-                      |   Flyway Database Migrations|
-                      |   PostgreSQL / H2 In-Memory |
-                      +-----------------------------+
+```mermaid
+flowchart LR
+  Browser[React + TypeScript] -->|same-origin /api/v1| API[Spring Boot REST API]
+  API --> Security[Cookie JWT + CSRF + user scoping]
+  Security --> Services[Profile · Matching · Resume · Applications]
+  Services --> DB[(PostgreSQL / H2)]
+  Services --> Export[PDF + DOCX exporters]
 ```
 
----
+## Screenshots
 
-## Quick Start (Local Development)
+![Job description analysis with matched profile evidence and role gaps](docs/screenshots/job-analysis.png)
+
+This screenshot is produced by the maintained synthetic local journey. Older images in `e2e_tests/screenshots` are historical and should not be treated as current product evidence.
+
+## Run locally
 
 ### Prerequisites
-- **Java 21 LTS** (`java -version`)
-- **Maven 3.9+** (`mvn -v`)
-- **Node.js 20+** and **npm** (`node -v`)
 
-### 1. Run Backend (Zero-Setup In-Memory Mode)
-The backend comes pre-configured with an in-memory PostgreSQL-compatible H2 database and Flyway migrations, requiring zero external database installations for instant testing.
+- Java 21
+- Maven 3.9+
+- Node.js 20+ and npm
+- Docker Desktop for the PostgreSQL-backed full-stack run
 
-```bash
+### Full stack with PostgreSQL (recommended)
+
+From the repository root, create an untracked `.env` from `.env.example`; set a unique `DATABASE_PASSWORD` and a random `JWT_SECRET` of at least 32 bytes. Do not commit `.env`.
+
+```powershell
+Copy-Item .env.example .env
+# Edit .env and replace DATABASE_PASSWORD and JWT_SECRET
+docker compose up --build
+```
+
+Open the frontend at [http://localhost:5173](http://localhost:5173). The API health check is [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health). Compose waits for PostgreSQL before starting the API, and Flyway applies migrations on startup. Data persists in the `postgres_data` volume. Stop services with `docker compose down`; use `docker compose down -v` only when you intentionally want to erase the local database volume.
+
+### Quick backend development with H2
+
+```powershell
 cd backend
 mvn spring-boot:run
 ```
-Backend API will start on `http://localhost:8080`.
-- Swagger UI Documentation: `http://localhost:8080/swagger-ui.html`
-- Health check: `http://localhost:8080/actuator/health`
 
-### 2. Run Frontend
-```bash
+The dev profile uses an in-memory H2 database and starts the API on port `8080`.
+
+### Frontend development server
+
+In a second terminal:
+
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
-Frontend will be available at `http://localhost:3000`.
 
----
+Vite listens on port `3000` and proxies `/api` to `http://localhost:8080`.
 
-## Automated Test Suites
+## Tests and quality checks
 
-### Backend Tests
-```bash
+```powershell
 cd backend
 mvn test
-```
-The test suite includes:
-- **`AuthIntegrationTest`**: Registration, login, validation, and JWT verification.
-- **`UserIsolationIntegrationTest`**: Multi-user tenancy and data isolation verification.
-- **`JobDescriptionParserTest`**: Regex extraction of skills, experience years, and degrees.
-- **`ResumeExportTest`**: Validates PDF rendering via OpenHTMLtoPDF and DOCX generation via Apache POI.
-
-### Frontend Production Build
-```bash
-cd frontend
+cd ../frontend
 npm run build
+npm run lint
 ```
 
----
+Backend tests cover authentication/CSRF, cookie-only access, password change and account deletion, user isolation, role skill recognition, degree parsing, experience calculations, and PDF/DOCX generation. The frontend build runs TypeScript checking. Lint warnings are reported by `oxlint`; see the command output before treating lint as clean.
 
-## Docker Deployment
+For a browser journey, start the H2 backend and Vite frontend as described above, install the Playwright Chromium browser once, then run:
 
-To launch the local PostgreSQL stack, copy `.env.example` to `.env`, replace the database password and JWT secret, then run:
-
-```bash
-docker compose up --build
+```powershell
+npx playwright install chromium
+node e2e_tests/secure_local_journey.js
 ```
 
-## Public Deployment
+The test creates disposable synthetic accounts and checks cookie/CSRF auth, profile records, explainable matching, resume exports, tracking, account isolation, and mobile layout.
 
-The portfolio deployment uses Vercel for the frontend, Render for the Spring Boot Docker service, and Neon for PostgreSQL. Vercel proxies `/api/*` to the API so browser authentication remains same-origin. Update [frontend/vercel.json](frontend/vercel.json) if the Render API URL differs from the configured service name.
+The Compose PostgreSQL journey and browser automation are separate checks from the H2 test suite. Do not treat old E2E reports under `e2e_tests/reports` as evidence for the current source.
 
-Deployment is not verified until the public URLs pass the checks in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Free services can sleep when idle and Neon free usage has monthly compute and storage limits.
-```
+## API and database references
 
----
+- API routes, request examples, and response envelopes: [`docs/API.md`](docs/API.md)
+- Security and cookie/CSRF behavior: [`docs/SECURITY.md`](docs/SECURITY.md)
+- Database entities and Flyway migrations: [`docs/DATABASE.md`](docs/DATABASE.md)
+- Architecture and module boundaries: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- Testing approach: [`docs/TESTING.md`](docs/TESTING.md)
 
-## Documentation
+The local PostgreSQL configuration is provided for development and portfolio evaluation. A public deployment is not part of this local-completion phase, and this repository does not currently claim a verified live URL.
 
-Full architectural and technical references are maintained in the [`docs/`](docs/) directory:
-- [Architecture & Design System](docs/ARCHITECTURE.md)
-- [Database Schema & Migrations](docs/DATABASE.md)
-- [REST API Specification](docs/API.md)
-- [Deployment Guide (Vercel / Render / Neon)](docs/DEPLOYMENT.md)
-- [Security Controls](docs/SECURITY.md)
-- [Automated Testing Strategy](docs/TESTING.md)
-- [Product Roadmap & Future Work](docs/ROADMAP.md)
+## Resume wording (only after you can explain each part)
+
+> Built a multi-user Java full-stack job-search workspace with Spring Boot, PostgreSQL, React, and TypeScript. Implemented cookie-based authentication with CSRF protection, tenant-scoped REST APIs, Flyway migrations, explainable job-fit analysis with profile-record evidence, and PDF/DOCX resume generation.
+
+Add measurable outcomes only after recording real test coverage, usage, or deployment results; do not claim a live deployment or ATS accuracy without evidence.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).

@@ -8,7 +8,7 @@ Key architectural highlights:
 - **UUID Primary Keys**: Every entity uses RFC 4122 Version 4 UUIDs (`UUID PRIMARY KEY`) generated client-side or server-side. This eliminates sequential ID enumeration risks and prevents cross-account enumeration attacks.
 - **Tenant Scoping**: Every tenant-owned table features a non-null `user_id UUID NOT NULL` foreign key linked with `ON DELETE CASCADE` to `users(id)`.
 - **Database Portability**: Schema DDL is strictly ANSI SQL compliant and runs seamlessly across local zero-dependency embedded H2 in PostgreSQL compatibility mode (`MODE=PostgreSQL`) and production managed PostgreSQL engines (AWS RDS, Neon, Supabase, Render).
-- **Migration Controlled**: Schema versioning is handled exclusively via Flyway migrations (`db/migration/V1__initial_schema.sql`).
+- **Migration Controlled**: Schema versioning is handled exclusively via Flyway migrations (`V1` initial schema, `V2` profile custom links/grade visibility, `V3` nullable analysis scores).
 
 ---
 
@@ -349,15 +349,15 @@ Target vacancy descriptions pasted or submitted by the candidate. Indexed by `id
 | `id` | UUID | PRIMARY KEY | Analysis record ID |
 | `user_id` | UUID | NOT NULL, FK -> users(id) ON DELETE CASCADE | User reference |
 | `job_id` | UUID | NOT NULL, FK -> jobs(id) ON DELETE CASCADE | Associated job vacancy |
-| `parser_version` | VARCHAR(50) | NOT NULL | Analysis engine version (e.g., "1.0.0") |
-| `analysis_json` | TEXT | NOT NULL | Serialized full analysis payload |
-| `match_score` | DOUBLE PRECISION | NOT NULL | Overall 0-100 calculated match score |
+| `parser_version` | VARCHAR(50) | NOT NULL | Analysis engine version (`2.0.0` for evidence-backed analysis) |
+| `analysis_json` | TEXT | NOT NULL | Serialized analysis snapshot, including coverage and evidence sources for current analyses |
+| `match_score` | DOUBLE PRECISION | NULLABLE | Heuristic 0-100 score; null when no recognized criteria apply |
 | `created_at` | TIMESTAMPTZ | NOT NULL | Analysis timestamp |
 
 **Indexes**: `idx_job_analyses_user_id (user_id)`, `idx_job_analyses_job_id (job_id)`
 
 #### `job_requirements`
-Granular line-by-line requirement items extracted by the parsing engine with matching verdicts and candidate evidence snapshots. Indexed by `idx_job_requirements_analysis_id`.
+Requirement snapshots carry a boolean `matched` compatibility field and serialized profile evidence in `evidence_json`. Current analysis JSON also carries `MATCHED`, `GAP`, and `NOT_EVALUATED` statuses. Analyses written before parser `2.0.0` are surfaced as legacy results without evidence claims. Indexed by `idx_job_requirements_analysis_id`.
 
 ---
 

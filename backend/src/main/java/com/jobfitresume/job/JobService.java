@@ -98,7 +98,7 @@ public class JobService {
             jsonPayload = "{}";
         }
 
-        JobAnalysis analysis = new JobAnalysis(userId, jobId, "1.0.0", jsonPayload, result.overallScore);
+        JobAnalysis analysis = new JobAnalysis(userId, jobId, "2.0.0", jsonPayload, result.overallScore);
         JobAnalysis savedAnalysis = jobAnalysisRepository.save(analysis);
 
         // Delete prior requirements and save updated requirements
@@ -119,11 +119,15 @@ public class JobService {
         response.setEducationAssessment(result.educationAssessment);
         response.setKeyResponsibilities(result.responsibilities);
         response.setAnalyzedAt(savedAnalysis.getCreatedAt());
+        response.setCoverage(result.coverage);
+        response.setUnclassifiedRequirements(result.unclassifiedRequirements);
+        response.setLegacyResult(false);
+        response.setScoreDisclaimer("Heuristic guidance based on recognized posting requirements and user-provided profile information. It is not an ATS score or an employment prediction.");
 
         return response;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public JobAnalysisResponse getLatestAnalysis(UUID jobId) {
         UUID userId = SecurityUtils.getCurrentUserId();
         Job job = jobRepository.findByIdAndUserId(jobId, userId)
@@ -135,22 +139,34 @@ public class JobService {
         }
 
         JobAnalysis analysis = analysisOpt.get();
-        List<JobRequirement> reqs = jobRequirementRepository.findByJobAnalysisId(analysis.getId());
-
-        JobMatchingService.MatchingResult fresh = jobMatchingService.evaluate(userId, job);
+        boolean legacy = !"2.0.0".equals(analysis.getParserVersion());
+        JobMatchingService.MatchingResult snapshot;
+        try {
+            snapshot = objectMapper.readValue(analysis.getAnalysisJson(), JobMatchingService.MatchingResult.class);
+        } catch (Exception ignored) {
+            snapshot = jobMatchingService.evaluate(userId, job);
+            legacy = true;
+        }
 
         JobAnalysisResponse response = new JobAnalysisResponse();
         response.setAnalysisId(analysis.getId());
         response.setJobId(jobId);
         response.setMatchScore(analysis.getMatchScore());
-        response.setScoreBreakdown(fresh.breakdown);
-        response.setRequirements(fresh.requirementDtos);
-        response.setMatchedSkills(fresh.matchedSkills);
-        response.setMissingSkills(fresh.missingSkills);
-        response.setExperienceAssessment(fresh.experienceAssessment);
-        response.setEducationAssessment(fresh.educationAssessment);
-        response.setKeyResponsibilities(fresh.responsibilities);
+        response.setScoreBreakdown(snapshot.breakdown);
+        response.setRequirements(snapshot.requirementDtos);
+        response.setMatchedSkills(snapshot.matchedSkills);
+        response.setMissingSkills(snapshot.missingSkills);
+        response.setExperienceAssessment(snapshot.experienceAssessment);
+        response.setEducationAssessment(snapshot.educationAssessment);
+        response.setKeyResponsibilities(snapshot.responsibilities);
         response.setAnalyzedAt(analysis.getCreatedAt());
+        response.setCoverage(snapshot.coverage);
+        response.setUnclassifiedRequirements(snapshot.unclassifiedRequirements);
+        response.setLegacyResult(legacy);
+        response.setScoreDisclaimer("Heuristic guidance based on recognized posting requirements and user-provided profile information. It is not an ATS score or an employment prediction.");
+        if (response.isLegacyResult()) {
+            response.setRequirements(List.of());
+        }
 
         return response;
     }

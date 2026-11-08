@@ -73,8 +73,8 @@ public class AuthController {
     }
 
     @DeleteMapping("/account")
-    public ResponseEntity<ApiResponse<Void>> deleteAccount(HttpServletResponse response) {
-        authService.deleteAccount();
+    public ResponseEntity<ApiResponse<Void>> deleteAccount(@Valid @RequestBody DeleteAccountRequest request, HttpServletResponse response) {
+        authService.deleteAccount(request.getCurrentPassword());
         attachTokenCookie(response, "", 0);
         return ResponseEntity.ok(ApiResponse.ok("Account deleted successfully", null));
     }

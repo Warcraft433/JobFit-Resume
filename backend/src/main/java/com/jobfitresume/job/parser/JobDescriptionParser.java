@@ -65,7 +65,7 @@ public class JobDescriptionParser {
     );
 
     private static final Pattern DEGREE_PATTERN = Pattern.compile(
-            "\\b(ph\\.?d|doctorate|master'?s|m\\.?s\\.?|mba|bachelor'?s|b\\.?s\\.?|b\\.?e\\.?|b\\.?tech|associate'?s|computer science|engineering|stem)\\b",
+            "\\b(ph\\.?d|doctorate|master'?s|m\\.?s\\.?|mba|bachelor'?s|b\\.?s\\.?|b\\.e\\.?|b\\.?tech|associate'?s)\\b",
             Pattern.CASE_INSENSITIVE
     );
 
@@ -112,7 +112,11 @@ public class JobDescriptionParser {
             responsibilities = responsibilities.subList(0, 6);
         }
 
-        List<String> rawReqs = extractBulletPoints(requiredSection.isEmpty() ? jobDescription : requiredSection);
+        String requirementText = requiredSection.isEmpty() ? jobDescription : requiredSection;
+        List<String> rawReqs = extractBulletPoints(requirementText);
+        if (rawReqs.isEmpty()) {
+            rawReqs = extractRequirementSentences(requirementText);
+        }
 
         return new ParsedJobData(reqSkills, prefSkills, expYears, degree, responsibilities, rawReqs);
     }
@@ -140,7 +144,7 @@ public class JobDescriptionParser {
             if (match.contains("master") || match.contains("m.s") || match.contains("mba")) return "Master's Degree";
             if (match.contains("bachelor") || match.contains("b.s") || match.contains("b.tech") || match.contains("b.e")) return "Bachelor's Degree";
             if (match.contains("associate")) return "Associate Degree";
-            return "Degree in Computer Science or Related Field";
+            return "Not Specified";
         }
         return "Not Specified";
     }
@@ -194,5 +198,19 @@ public class JobDescriptionParser {
             }
         }
         return bullets;
+    }
+
+    private List<String> extractRequirementSentences(String text) {
+        List<String> requirements = new ArrayList<>();
+        Pattern requirementSignal = Pattern.compile(
+                "\\b(must|required|should have|need to|experience with|experience in|knowledge of|familiarity with|proficient in|ability to|degree|certification|skilled in)\\b",
+                Pattern.CASE_INSENSITIVE);
+        for (String sentence : text.split("(?<=[.!?])\\s+|\\r?\\n")) {
+            String candidate = sentence.replaceAll("(?i)^\\s*(requirements|qualifications)\\s*:?\\s*", "").trim();
+            if (candidate.length() >= 15 && candidate.length() <= 280 && requirementSignal.matcher(candidate).find()) {
+                requirements.add(candidate);
+            }
+        }
+        return requirements.stream().distinct().toList();
     }
 }

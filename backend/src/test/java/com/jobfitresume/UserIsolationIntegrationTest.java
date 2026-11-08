@@ -49,7 +49,7 @@ class UserIsolationIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
         return new TestSession(res.getResponse().getCookie("jobfit_token"),
-                res.getResponse().getCookie("XSRF-TOKEN"), csrfToken);
+                csrfResult.getResponse().getCookie("XSRF-TOKEN"), csrfToken);
     }
 
     @Test

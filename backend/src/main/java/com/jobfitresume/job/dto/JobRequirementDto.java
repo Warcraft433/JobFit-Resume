@@ -2,6 +2,7 @@ package com.jobfitresume.job.dto;
 
 import com.jobfitresume.job.JobRequirement;
 import java.util.UUID;
+import java.util.List;
 
 public class JobRequirementDto {
 
@@ -13,6 +14,8 @@ public class JobRequirementDto {
     private String importance;
     private boolean matched;
     private String evidence;
+    private String matchStatus;
+    private List<EvidenceSourceDto> evidenceSources;
 
     public JobRequirementDto() {
     }
@@ -93,4 +96,9 @@ public class JobRequirementDto {
     public void setEvidence(String evidence) {
         this.evidence = evidence;
     }
+
+    public String getMatchStatus() { return matchStatus; }
+    public void setMatchStatus(String matchStatus) { this.matchStatus = matchStatus; }
+    public List<EvidenceSourceDto> getEvidenceSources() { return evidenceSources; }
+    public void setEvidenceSources(List<EvidenceSourceDto> evidenceSources) { this.evidenceSources = evidenceSources; }
 }

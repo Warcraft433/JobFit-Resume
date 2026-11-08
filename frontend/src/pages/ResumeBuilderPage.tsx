@@ -242,7 +242,7 @@ export const ResumeBuilderPage: React.FC = () => {
               <p>
                 {content?.professionalSummary ||
                   profile?.professionalSummary ||
-                  'Add your professional summary in My Profile or synthesize a tailored resume from the Job Analyzer.'}
+                  'Add a professional summary to your profile. Resume content is limited to the details you have saved.'}
               </p>
 
               <h3>CORE SKILLS</h3>
@@ -320,6 +320,7 @@ export const ResumeBuilderPage: React.FC = () => {
                   <p key={i}>
                     {edu.degree} in {edu.fieldOfStudy} — {edu.institution} ({edu.startDate} — {edu.endDate})
                     {edu.grade && ` · CGPA: ${edu.grade}`}
+                    {edu.coursework && ` · Relevant coursework: ${edu.coursework}`}
                   </p>
                 ))
               ) : educations.length > 0 ? (
@@ -327,6 +328,7 @@ export const ResumeBuilderPage: React.FC = () => {
                   <p key={i}>
                     {edu.degree} in {edu.fieldOfStudy} — {edu.institution} ({edu.startDate} — {edu.endDate})
                     {edu.gradeValue && (edu.showGradeOnResume ?? true) && ` · ${edu.gradeType || 'CGPA'}: ${edu.gradeValue}`}
+                    {edu.coursework && ` · Relevant coursework: ${edu.coursework}`}
                   </p>
                 ))
               ) : (

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
-let csrfToken: string | null = null;
+let csrfRequest: Promise<string> | null = null;
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -11,9 +11,15 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 
-apiClient.interceptors.request.use((config) => {
-  if (csrfToken && ['post', 'put', 'patch', 'delete'].includes((config.method || '').toLowerCase())) {
-    config.headers['X-XSRF-TOKEN'] = csrfToken;
+apiClient.interceptors.request.use(async (config) => {
+  if (['post', 'put', 'patch', 'delete'].includes((config.method || '').toLowerCase())) {
+    csrfRequest ??= axios.get(`${API_BASE_URL}/auth/csrf`, { withCredentials: true })
+      .then((response) => {
+        const token: string = response.data.data;
+        return token;
+      })
+      .finally(() => { csrfRequest = null; });
+    config.headers['X-XSRF-TOKEN'] = await csrfRequest;
   }
   return config;
 });
@@ -31,6 +37,11 @@ apiClient.interceptors.response.use(
 );
 
 export const initializeCsrf = async (): Promise<void> => {
-  const response = await apiClient.get<{ data: string }>('/auth/csrf');
-  csrfToken = response.data.data;
+  csrfRequest ??= axios.get(`${API_BASE_URL}/auth/csrf`, { withCredentials: true })
+    .then((response) => {
+      const token: string = response.data.data;
+      return token;
+    })
+    .finally(() => { csrfRequest = null; });
+  await csrfRequest;
 };

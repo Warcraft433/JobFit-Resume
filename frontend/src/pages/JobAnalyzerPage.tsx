@@ -176,6 +176,15 @@ export const JobAnalyzerPage: React.FC = () => {
 
           {analysisError && <div className="callout" role="alert">{analysisError}</div>}
 
+          {analysis && (
+            <div className="resultbox" aria-live="polite">
+              {analysis.legacyResult && <p className="hint">Legacy analysis: the saved result predates evidence mapping. Analyze this role again for a current comparison.</p>}
+              <h3>{analysis.matchScore == null ? 'No comparable score yet' : `Heuristic fit · ${analysis.matchScore}%`}</h3>
+              {analysis.coverage && <p className="hint">Recognized requirements: {analysis.coverage.recognizedRequirements ?? 0} · Not classified: {analysis.coverage.unclassifiedRequirements ?? 0}</p>}
+              <p className="hint">{analysis.scoreDisclaimer || 'Guidance only; profile details are user-provided and not independently verified.'}</p>
+            </div>
+          )}
+
           <div className="resultbox">
             <h3>✓ Matched skills</h3>
             <div className="chips">
@@ -187,6 +196,23 @@ export const JobAnalyzerPage: React.FC = () => {
               {analysis && matchedList.length === 0 && <span className="hint">No matching skills were detected.</span>}
             </div>
           </div>
+
+          {analysis && !analysis.legacyResult && Array.isArray(analysis.requirements) && (
+            <div className="resultbox">
+              <h3>Requirement evidence</h3>
+              {analysis.requirements.length === 0 && <p className="hint">No catalogued skill requirements were detected. Review the unclassified items below.</p>}
+              {analysis.requirements.map((requirement: any, idx: number) => (
+                <div key={requirement.id || `${requirement.requirementText}-${idx}`} style={{ padding: '10px 0', borderBottom: '1px solid var(--border, #e5e7eb)' }}>
+                  <b>{requirement.requirementText}</b>
+                  <span className={`pill ${requirement.matchStatus === 'MATCHED' ? 'green' : 'red'}`} style={{ marginLeft: 8 }}>{requirement.matchStatus || (requirement.matched ? 'MATCHED' : 'GAP')}</span>
+                  {requirement.evidenceSources?.length ? requirement.evidenceSources.map((source: any, sourceIndex: number) => (
+                    <p className="hint" key={`${source.recordId || source.label}-${sourceIndex}`}><b>{source.recordType}</b> · {source.label}: {source.excerpt}</p>
+                  )) : <p className="hint">No supporting profile record found.</p>}
+                </div>
+              ))}
+              {!!analysis.unclassifiedRequirements?.length && <><h4>Not classified by the current catalog</h4><ul>{analysis.unclassifiedRequirements.map((text: string, i: number) => <li key={`${text}-${i}`}>{text}</li>)}</ul></>}
+            </div>
+          )}
 
           <div className="resultbox">
             <h3>⌕ Requirements to verify</h3>

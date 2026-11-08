@@ -1,164 +1,61 @@
-# Testing Strategy & Quality Assurance — JobFit Resume
+# Testing and verification
 
-## 1. Testing Philosophy & Architecture
+## Backend
 
-JobFit Resume maintains a high-bar test pyramid designed to ensure deterministic accuracy, document export validity, and rock-solid multi-tenant security isolation.
+Run the automated suite with Java 21 and Maven:
 
-```mermaid
-graph TD
-    subgraph Test Pyramid
-        E2E[End-to-End User Flow Tests]
-        IT[Spring Boot MockMvc Integration Tests]
-        UT[Domain & Parsing Unit Tests]
-    end
-    UT -->|Fast Feedback < 2s| IT
-    IT -->|Security & JPA Isolation < 15s| E2E
-```
-
----
-
-## 2. Test Suite Breakdown
-
-### 2.1. Backend Unit Tests
-
-#### `JobDescriptionParserTest`
-- **Location**: `backend/src/test/java/com/jobfitresume/job/JobDescriptionParserTest.java`
-- **Responsibilities**:
-  - Validates extraction of required experience years across variations: `"5+ years"`, `"minimum 3 years"`, `"at least 4 yrs"`.
-  - Validates education level detection: `"Bachelor's in Computer Science"`, `"M.S. or Ph.D."`.
-  - Validates skill alias normalization (e.g. `k8s` -> `kubernetes`, `springboot` -> `spring_boot`).
-  - Validates bullet point parsing and splitting across standard formatting markers.
-
-#### `ResumeExportTest`
-- **Location**: `backend/src/test/java/com/jobfitresume/resume/ResumeExportTest.java`
-- **Responsibilities**:
-  - Tests pure Java OpenHTMLtoPDF rendering across all 3 visual templates (`classic`, `modern`, `compact_technical`).
-  - Verifies PDF magic bytes (`%PDF-1.4`) and non-empty byte stream generation.
-  - Tests native Apache POI DOCX generation, verifying OOXML zip header (`PK\x03\x04`) and valid Word paragraph structures.
-  - Validates XML entity escaping to guarantee special characters (`&`, `<`, `>`, `"`) never crash the document rendering pipeline.
-
----
-
-### 2.2. Backend Integration Tests
-
-#### `AuthIntegrationTest`
-- **Location**: `backend/src/test/java/com/jobfitresume/auth/AuthIntegrationTest.java`
-- **Responsibilities**:
-  - Tests registration/login cookie issuance, CSRF enforcement, and authenticated user access.
-  - Verifies rejection of duplicate email registration (`409 Conflict` or `400 Bad Request`).
-  - Tests user authentication with valid and invalid credentials.
-  - Verifies that `/api/v1/auth/me` authenticates through the HttpOnly cookie without returning the JWT in JSON.
-
-#### `UserIsolationIntegrationTest`
-- **Location**: `backend/src/test/java/com/jobfitresume/UserIsolationIntegrationTest.java`
-- **Responsibilities**:
-  - Spawns two distinct isolated users: `userA` and `userB`.
-  - User A creates profile data, jobs, and resumes.
-  - Authenticates as User B and attempts to read, modify, and delete User A's entities.
-  - Asserts that all unauthorized operations return `404 Not Found` or `403 Forbidden`, guaranteeing zero tenant data leakage.
-
----
-
-## 3. Running Backend Tests
-
-Run all unit and integration tests locally using Maven:
-
-```bash
+```powershell
 cd backend
-
-# Execute entire test suite
 mvn test
-
-# Run a specific test class
-mvn test -Dtest=ResumeExportTest
-
-# Run with verbose stack traces
-mvn test -Dtest=UserIsolationIntegrationTest -e
 ```
 
-### Expected Output
-```text
-[INFO] -------------------------------------------------------
-[INFO]  T E S T S
-[INFO] -------------------------------------------------------
-[INFO] Running com.jobfitresume.auth.AuthIntegrationTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Running com.jobfitresume.job.JobDescriptionParserTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Running com.jobfitresume.resume.ResumeExportTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Running com.jobfitresume.UserIsolationIntegrationTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
-[INFO]
-[INFO] Results:
-[INFO]
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
-[INFO]
-[INFO] ------------------------------------------------------------------------
-[INFO] BUILD SUCCESS
-[INFO] ------------------------------------------------------------------------
-```
+The H2 dev/test profile applies Flyway migrations and verifies:
 
----
+- Registration, duplicate-email rejection, login, HttpOnly cookie issuance, missing/invalid CSRF rejection, cookie-only authentication, and bearer-only rejection.
+- Password change and account deletion with current-password checks.
+- Cross-user access to saved jobs.
+- Role skill aliases, degree parsing, experience calculations, no-score behavior for insufficient recognized information, and PDF/DOCX generation.
 
-## 4. Frontend Verification & Build Validation
+`UserIsolationIntegrationTest` covers saved-job ownership. The synthetic journey also checks that a second account receives empty profile subsection collections and cannot read another account's job, analysis, resume, or application.
 
-The frontend uses TypeScript strict checking and Vite for bundle generation:
+## Frontend
 
-```bash
+```powershell
 cd frontend
-
-# Run type check and production bundle build
 npm run build
-
-# Run linting
-npx oxlint
+npm run lint
 ```
 
-### TypeScript Compliance
-- `tsconfig.app.json` has `verbatimModuleSyntax: true` and `noUnusedLocals: true` enabled to prevent runtime circular dependency risks and keep bundle size minimal.
+`build` runs TypeScript project checks and Vite production bundling. `lint` currently completes with warnings in shared auth/theme exports and existing date/effect patterns; it is not warning-free.
 
----
+## Browser and PostgreSQL verification
 
-## 5. Automated CI/CD Pipeline (GitHub Actions)
+Run the maintained synthetic account journey against a locally running backend and frontend. Start the H2 backend and Vite frontend in separate terminals, then from the repository root run:
 
-Example workflow (`.github/workflows/ci.yml`):
-
-```yaml
-name: Continuous Integration
-
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
-
-jobs:
-  backend-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: maven
-      - name: Run Maven Tests
-        run: cd backend && mvn clean test
-
-  frontend-build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
-      - name: Install Dependencies
-        run: cd frontend && npm ci
-      - name: TypeScript Build
-        run: cd frontend && npm run build
+```powershell
+node e2e_tests/secure_local_journey.js
 ```
+
+This journey creates disposable randomized synthetic accounts, verifies an HttpOnly cookie and no JWT in local storage, checks skill evidence and unclassified requirements, creates a resume, checks PDF/DOCX signatures, verifies account separation for jobs and applications, and exercises mobile-width navigation, exports, application tracking, password change, logout, and password-confirmed account deletion in Chromium. It refreshes CSRF tokens before each write to match the server's cookie behavior. Do not use production or real applicant accounts for it.
+
+The full local setup uses Docker Compose from the repository root:
+
+```powershell
+docker compose up --build
+```
+
+After it starts, verify `/actuator/health`, run the synthetic journey with `E2E_API_URL` and `E2E_WEB_URL` pointed at the Compose ports, then restart Compose and confirm persisted data remains. The `e2e_tests` screenshots and reports dated October 2026 are historical and should not be used as evidence for current source.
+
+For Compose, set the browser URL to Nginx's port and keep the API base with its trailing slash:
+
+```powershell
+$env:E2E_API_URL = 'http://localhost:8080/api/v1/'
+$env:E2E_WEB_URL = 'http://localhost:5173'
+node e2e_tests/secure_local_journey.js
+```
+
+H2 tests and the local browser journey do not prove PostgreSQL compatibility, Compose networking, or restart persistence. Mark those checks complete only after they actually run against the Compose stack.
+
+## Test artifacts and applicant data
+
+Use generated synthetic accounts and profile records. Never commit `.env`, tokens, passwords, production records, or exports containing real applicant information. Historical screenshots and reports are not guaranteed to match the current UI or security behavior.

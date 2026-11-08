@@ -1,6 +1,6 @@
 # Public Deployment Guide
 
-This repository is prepared for a portfolio deployment with Vercel (React), Render (Spring Boot Docker service), and Neon (PostgreSQL). Vercel proxies `/api/*` to Render so the browser sees a same-origin API and stores the HttpOnly authentication cookie as a first-party cookie.
+**Deferred draft:** no public deployment has been created or verified. This guide describes a proposed Vercel/Render/Neon setup from an earlier phase; treat provider names, sample URLs, service settings, and plan limits below as unverified until the deployment work is resumed and rechecked. The current project completion phase is local-only.
 
 This is a free-tier demo configuration, not an uptime-guaranteed production service. Render spins down a free web service after 15 minutes without inbound traffic; waking it takes about a minute. Render's free PostgreSQL expires after 30 days, so this setup uses Neon instead. Neon Free currently includes 100 compute-hours per project each month and 1 GB database storage per project. Vercel Hobby is for personal, non-commercial use. Review the current [Render free limits](https://render.com/docs/free), [Neon Free plan limits](https://neon.com/blog/neon-free-plan-1-gb-per-project), and [Vercel Hobby terms](https://vercel.com/docs/plans/hobby) before launch because provider limits can change.
 

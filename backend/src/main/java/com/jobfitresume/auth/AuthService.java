@@ -103,8 +103,13 @@ public class AuthService {
     }
 
     @Transactional
-    public void deleteAccount() {
+    public void deleteAccount(String currentPassword) {
         UUID currentUserId = SecurityUtils.getCurrentUserId();
+        User user = userRepository.findById(currentUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BadRequestException("Current password is incorrect.");
+        }
         userRepository.deleteById(currentUserId);
     }
 }

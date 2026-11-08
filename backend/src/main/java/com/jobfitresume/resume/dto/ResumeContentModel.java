@@ -37,6 +37,7 @@ public class ResumeContentModel {
         public String endDate = "";
         public boolean currentlyStudying = false;
         public String grade = "";
+        public String coursework = "";
     }
 
     public static class ProjectItem {

@@ -274,6 +274,39 @@ public class SkillDictionary {
                 "Sprint planning, daily standups, backlog refinement, sprint retrospectives",
                 List.of("Facilitate sprint planning and velocity tracking")),
                 "agile", "scrum", "kanban", "sprint planning");
+
+        // India-first professional roles beyond software engineering.
+        registerSimple("excel", "Microsoft Excel", "FINANCE_OPERATIONS", "https://support.microsoft.com/excel", "pivot tables, formulas, lookup functions", "spreadsheet modelling", "ms excel", "advanced excel");
+        registerSimple("financial_analysis", "Financial Analysis", "FINANCE", "https://www.investopedia.com/terms/f/financial-analysis.asp", "financial statements, variance analysis, forecasting", "financial modelling", "budgeting and forecasting");
+        registerSimple("accounting", "Accounting", "FINANCE", "https://www.icai.org/", "journal entries, reconciliations, financial reporting", "accounts", "bookkeeping", "tally");
+        registerSimple("taxation", "Taxation", "FINANCE", "https://www.incometax.gov.in/", "tax compliance, GST returns, tax planning", "gst", "indian taxation");
+        registerSimple("power_bi", "Power BI", "DATA_ANALYTICS", "https://learn.microsoft.com/power-bi/", "data modelling, DAX, dashboards", "powerbi", "power bi desktop");
+        registerSimple("tableau", "Tableau", "DATA_ANALYTICS", "https://help.tableau.com/", "data visualization, calculated fields, dashboards", "tableau desktop");
+        registerSimple("data_analysis", "Data Analysis", "DATA_ANALYTICS", "https://www.coursera.org/articles/data-analysis", "data cleaning, exploratory analysis, interpretation", "analytics", "data analytics");
+        registerSimple("statistics", "Statistical Analysis", "DATA_ANALYTICS", "https://www.itl.nist.gov/div898/handbook/", "hypothesis testing, regression, probability", "statistical analysis", "statistics");
+        registerSimple("digital_marketing", "Digital Marketing", "MARKETING", "https://skillshop.withgoogle.com/", "campaign planning, channel measurement, optimization", "online marketing");
+        registerSimple("seo", "Search Engine Optimization", "MARKETING", "https://developers.google.com/search/docs", "keyword research, technical SEO, search analytics", "seo", "search engine optimization");
+        registerSimple("content_marketing", "Content Marketing", "MARKETING", "https://contentmarketinginstitute.com/", "editorial planning, audience research, content measurement", "content strategy");
+        registerSimple("social_media_marketing", "Social Media Marketing", "MARKETING", "https://www.facebook.com/business/learn", "content calendars, community management, campaign analytics", "social media", "social media management");
+        registerSimple("market_research", "Market Research", "MARKETING", "https://www.esomar.org/", "survey design, competitor analysis, consumer insights", "consumer research");
+        registerSimple("sales", "Sales", "SALES", "https://www.salesforce.com/resources/", "prospecting, qualification, pipeline management", "business development", "b2b sales");
+        registerSimple("crm", "CRM", "SALES", "https://trailhead.salesforce.com/", "customer records, pipeline reporting, workflow automation", "salesforce", "hubspot", "customer relationship management");
+        registerSimple("customer_success", "Customer Success", "CUSTOMER_SUCCESS", "https://www.gainsight.com/", "onboarding, retention, customer health, renewals", "customer onboarding", "client success");
+        registerSimple("recruitment", "Recruitment", "HUMAN_RESOURCES", "https://www.shrm.org/", "sourcing, screening, interview coordination", "talent acquisition", "recruiting");
+        registerSimple("human_resources", "Human Resources", "HUMAN_RESOURCES", "https://www.shrm.org/", "employee relations, HR operations, people policies", "hr", "people operations");
+        registerSimple("figma", "Figma", "PRODUCT_DESIGN", "https://help.figma.com/", "prototyping, components, collaborative design", "figma design");
+        registerSimple("user_research", "User Research", "PRODUCT_DESIGN", "https://www.nngroup.com/articles/definition-user-experience/", "interviews, usability studies, synthesis", "ux research", "user interviews");
+        registerSimple("product_management", "Product Management", "PRODUCT", "https://www.productplan.com/learn/", "roadmaps, prioritization, product discovery", "product strategy", "product manager");
+        registerSimple("project_management", "Project Management", "OPERATIONS", "https://www.pmi.org/", "scope, schedule, risks, stakeholder coordination", "project planning", "pmp");
+        registerSimple("operations", "Operations", "OPERATIONS", "https://www.apqc.org/", "process improvement, service delivery, operational metrics", "business operations", "operations management");
+        registerSimple("supply_chain", "Supply Chain Management", "OPERATIONS", "https://www.ascm.org/", "procurement, inventory, logistics, demand planning", "supply chain", "logistics");
+        registerSimple("presentation", "Presentation Skills", "TRANSFERABLE", "https://www.toastmasters.org/", "structured storytelling, audience adaptation, visual communication", "presentations", "public speaking");
+        registerSimple("customer_service", "Customer Service", "TRANSFERABLE", "https://www.skillsyouneed.com/ips/customer-service.html", "active listening, issue resolution, service quality", "customer support", "client service");
+    }
+
+    private void registerSimple(String key, String name, String category, String docs, String concepts, String... aliases) {
+        register(new SkillMeta(key, name, category, docs, "Varies by experience", concepts,
+                List.of("Build a small portfolio example demonstrating " + name + " in a realistic scenario")), aliases);
     }
 
     public Optional<SkillMeta> findByAliasOrName(String term) {
