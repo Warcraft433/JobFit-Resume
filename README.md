@@ -1,6 +1,8 @@
 # JobFit Resume
 
-JobFit Resume is a local-first, multi-user job-search workspace built with Java and React. It helps a candidate keep one structured career profile, compare that profile with a job posting, see which saved records support each detected requirement, and carry the result into a tailored resume and application tracker.
+[Open the live demo](https://jobfit-warcraft433.onrender.com/) · [API health](https://jobfit-api-warcraft433.onrender.com/actuator/health)
+
+JobFit Resume is a multi-user job-search workspace built with Java and React. It helps a candidate keep one structured career profile, compare that profile with a job posting, see which saved records support each detected requirement, and carry the result into a tailored resume and application tracker.
 
 The project focuses on a practical candidate problem: job descriptions are dense and inconsistent, and applicants often receive little feedback. It makes the parts a candidate can control easier to inspect: relevant evidence, gaps, uncategorized requirements, and application progress. It does not predict hiring outcomes or claim to reproduce an employer's ATS.
 
@@ -117,13 +119,13 @@ The Compose PostgreSQL journey and browser automation are separate checks from t
 - Architecture and module boundaries: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - Testing approach: [`docs/TESTING.md`](docs/TESTING.md)
 
-The local PostgreSQL configuration is provided for development and portfolio evaluation. A public deployment is not part of this local-completion phase, and this repository does not currently claim a verified live URL.
+The demo runs on Render and Neon. The free backend sleeps after inactivity, so the first sign-in can take a few minutes. See the [deployment guide](docs/DEPLOYMENT.md).
 
 ## Resume wording (only after you can explain each part)
 
 > Built a multi-user Java full-stack job-search workspace with Spring Boot, PostgreSQL, React, and TypeScript. Implemented cookie-based authentication with CSRF protection, tenant-scoped REST APIs, Flyway migrations, explainable job-fit analysis with profile-record evidence, and PDF/DOCX resume generation.
 
-Add measurable outcomes only after recording real test coverage, usage, or deployment results; do not claim a live deployment or ATS accuracy without evidence.
+Add measurable outcomes only after recording real test coverage, usage, or deployment results; avoid claims about employer ATS accuracy.
 
 ## License
 
