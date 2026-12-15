@@ -20,6 +20,7 @@ export const ResumeBuilderPage: React.FC = () => {
   const [resumes, setResumes] = useState<any[]>([]);
   const [activeVersion, setActiveVersion] = useState<any | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [loadingResume, setLoadingResume] = useState(true);
   const [isDownloading, setIsDownloading] = useState<string | null>(null);
 
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ export const ResumeBuilderPage: React.FC = () => {
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoadingResume(true);
       try {
         const results = await Promise.allSettled([
           apiClient.get<ApiResponse<any[]>>('/jobs'),
@@ -62,8 +64,10 @@ export const ResumeBuilderPage: React.FC = () => {
         if (jobsRes.status === 'fulfilled' && jobsRes.value.data?.success && Array.isArray(jobsRes.value.data.data)) {
           setJobs(jobsRes.value.data.data);
           const queryJobId = searchParams.get('jobId');
-          if (queryJobId) setSelectedJobId(queryJobId);
-          else if (jobsRes.value.data.data.length > 0) setSelectedJobId(jobsRes.value.data.data[0].id);
+          const available = jobsRes.value.data.data;
+          const target = queryJobId ? available.find(job => job.id === queryJobId) : available[0];
+          setSelectedJobId(target?.id ?? '');
+          if (target) setTargetRole(target.jobTitle);
         }
 
         if (resumesRes.status === 'fulfilled' && resumesRes.value.data?.success && Array.isArray(resumesRes.value.data.data) && resumesRes.value.data.data.length > 0) {
@@ -77,6 +81,8 @@ export const ResumeBuilderPage: React.FC = () => {
         }
       } catch (err) {
         console.error(err);
+      } finally {
+        setLoadingResume(false);
       }
     };
     fetchData();
@@ -355,9 +361,12 @@ export const ResumeBuilderPage: React.FC = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '9px', flexWrap: 'wrap', marginTop: '15px' }}>
-            <button className="btn primary" onClick={handleGenerate} disabled={isGenerating}>
-              {isGenerating ? 'Synthesizing...' : 'Save resume'}
+            <button className="btn primary" onClick={handleGenerate} disabled={loadingResume || !selectedJobId || isGenerating}>
+              {loadingResume ? 'Loading resume…' : isGenerating ? 'Saving…' : 'Save resume'}
             </button>
+            {!loadingResume && !selectedJobId && (
+              <span role="status">{jobs.length ? 'Select a target vacancy to save.' : 'Analyze a job before saving a resume.'}</span>
+            )}
             <button className="btn secondary" onClick={handleDownloadHtml}>
               Download preview
             </button>

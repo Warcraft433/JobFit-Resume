@@ -237,7 +237,7 @@ export const JobAnalyzerPage: React.FC = () => {
             <button
               className="btn primary"
               style={{ width: '100%', marginTop: '16px' }}
-              onClick={() => navigate('/resumes')}
+              onClick={() => navigate(analysis?.jobId ? `/resumes?jobId=${analysis.jobId}` : '/resumes')}
             >
               Generate tailored resume →
             </button>
