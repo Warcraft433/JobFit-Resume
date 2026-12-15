@@ -70,16 +70,25 @@ class ResumeExportTest {
     }
 
     @Test
-    void courseworkInSavedResumeContentAppearsInPdfAndDocxExports() throws Exception {
+    void savedCourseworkAndAchievementsAppearInBothExports() throws Exception {
+        var award = new ResumeContentModel.AchievementItem();
+        award.title = "Coding finalist";
+        award.description = "Design & implementation";
+        testModel.setAchievements(List.of(award));
         byte[] pdfBytes = pdfExporter.exportToPdf(testModel, "classic");
         try (PDDocument pdf = PDDocument.load(pdfBytes)) {
-            assertTrue(new PDFTextStripper().getText(pdf).contains("Data Structures and Database Systems"));
+            String text = new PDFTextStripper().getText(pdf);
+            assertTrue(text.contains("Data Structures and Database Systems"));
+            assertTrue(text.contains(award.title));
+            assertTrue(text.contains(award.description));
         }
 
         byte[] docxBytes = docxExporter.exportToDocx(testModel);
         try (XWPFDocument docx = new XWPFDocument(new ByteArrayInputStream(docxBytes))) {
             String exportedText = docx.getParagraphs().stream().map(p -> p.getText()).reduce("", (a, b) -> a + " " + b);
             assertTrue(exportedText.contains("Data Structures and Database Systems"));
+            assertTrue(exportedText.contains(award.title));
+            assertTrue(exportedText.contains(award.description));
         }
     }
 

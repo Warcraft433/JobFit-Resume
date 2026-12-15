@@ -200,6 +200,9 @@ public class DocxResumeExporter {
                         rDesc.setFontFamily("Arial");
                         rDesc.setText(proj.description);
                     }
+                    if (proj.responsibilities != null && !proj.responsibilities.isBlank()) {
+                        document.createParagraph().createRun().setText(proj.responsibilities);
+                    }
                     if (proj.outcomes != null && !proj.outcomes.isEmpty()) {
                         XWPFParagraph pOut = document.createParagraph();
                         pOut.setIndentationLeft(200);
@@ -256,6 +259,24 @@ public class DocxResumeExporter {
                 }
             }
 
+            if (model.getAchievements() != null && !model.getAchievements().isEmpty()) {
+                addSectionHeading(document, "ACHIEVEMENTS");
+                for (var item : model.getAchievements()) {
+                    var paragraph = document.createParagraph();
+                    var title = paragraph.createRun();
+                    title.setBold(true);
+                    title.setText(item.title);
+                    if (item.issuer != null && !item.issuer.isBlank()) {
+                        paragraph.createRun().setText(" — " + item.issuer);
+                    }
+                    if (item.achievementDate != null && !item.achievementDate.isBlank()) {
+                        paragraph.createRun().setText(" (" + item.achievementDate + ")");
+                    }
+                    if (item.description != null && !item.description.isBlank()) {
+                        document.createParagraph().createRun().setText(item.description);
+                    }
+                }
+            }
             document.write(os);
             return os.toByteArray();
         } catch (IOException e) {

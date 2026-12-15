@@ -195,6 +195,9 @@ public class PdfResumeExporter {
                 if (proj.description != null && !proj.description.isEmpty()) {
                     sb.append("<p style=\"font-size: 9.5pt; color: #334155; margin-top: 2pt;\">").append(escape(proj.description)).append("</p>");
                 }
+                if (proj.responsibilities != null && !proj.responsibilities.isBlank()) {
+                    sb.append("<p>").append(escape(proj.responsibilities)).append("</p>");
+                }
                 if (proj.outcomes != null && !proj.outcomes.isEmpty()) {
                     sb.append("<p style=\"font-size: 9pt; color: #166534; font-weight: 500; margin-top: 1pt;\">Impact: ").append(escape(proj.outcomes)).append("</p>");
                 }
@@ -241,6 +244,21 @@ public class PdfResumeExporter {
             sb.append("</div>");
         }
 
+        if (model.getAchievements() != null && !model.getAchievements().isEmpty()) {
+            sb.append("<div class=\"section\"><div class=\"section-title\">Achievements</div>");
+            for (var item : model.getAchievements()) {
+                sb.append("<div><strong>").append(escape(item.title)).append("</strong>");
+                if (item.issuer != null && !item.issuer.isBlank()) sb.append(" — ").append(escape(item.issuer));
+                if (item.achievementDate != null && !item.achievementDate.isBlank()) {
+                    sb.append(" (").append(escape(item.achievementDate)).append(")");
+                }
+                sb.append("</div>");
+                if (item.description != null && !item.description.isBlank()) {
+                    sb.append("<p>").append(escape(item.description)).append("</p>");
+                }
+            }
+            sb.append("</div>");
+        }
         sb.append("</body></html>");
         return sb.toString();
     }

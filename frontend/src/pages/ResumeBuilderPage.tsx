@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiClient } from '../api/client';
-import type { ApiResponse } from '../types';
+import type { Achievement, ApiResponse, Certification } from '../types';
 
 export const ResumeBuilderPage: React.FC = () => {
   const { user } = useAuth();
@@ -297,6 +297,8 @@ export const ResumeBuilderPage: React.FC = () => {
                       {p.name} {p.technicalStack && `· ${p.technicalStack}`}
                     </div>
                     <p>{p.description}</p>
+                    {p.responsibilities && <p>{p.responsibilities}</p>}
+                    {p.outcomes && <p>Impact: {p.outcomes}</p>}
                   </div>
                 ))
               ) : projects.length > 0 ? (
@@ -336,6 +338,19 @@ export const ResumeBuilderPage: React.FC = () => {
                   No education records added yet. Add your educational qualifications in My Profile.
                 </p>
               )}
+              {content?.certifications?.map((cert: Certification, index: number) => (
+                <p key={index}>
+                  <strong>{cert.name}</strong>{cert.issuer && ` — ${cert.issuer}`}{cert.issueDate && ` (${cert.issueDate})`}
+                </p>
+              ))}
+              {content?.achievements?.length > 0 && <h3>ACHIEVEMENTS</h3>}
+              {content?.achievements?.map((item: Achievement, index: number) => (
+                <div key={index}>
+                  <strong>{item.title}</strong>{item.issuer && ` — ${item.issuer}`}
+                  {item.achievementDate && ` (${item.achievementDate})`}
+                  {item.description && <p>{item.description}</p>}
+                </div>
+              ))}
             </div>
           </div>
 
