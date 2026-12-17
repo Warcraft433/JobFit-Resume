@@ -1,5 +1,6 @@
 package com.jobfitresume.user;
 
+import com.jobfitresume.common.BadRequestException;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
@@ -7,6 +8,13 @@ import java.util.UUID;
 @Entity
 @Table(name = "users")
 public class User {
+    public static final String DEMO_EMAIL = "admin@demo.invalid";
+
+    public void requireMutable() {
+        if (DEMO_EMAIL.equals(email)) {
+            throw new BadRequestException("Demo admin account cannot be modified");
+        }
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -88,6 +96,7 @@ public class User {
     }
 
     public void setRole(String role) {
+        requireMutable();
         this.role = role;
     }
 

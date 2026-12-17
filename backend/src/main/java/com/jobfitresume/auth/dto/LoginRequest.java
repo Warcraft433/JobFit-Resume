@@ -1,5 +1,6 @@
 package com.jobfitresume.auth.dto;
 
+import com.jobfitresume.user.User;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
@@ -16,7 +17,7 @@ public class LoginRequest {
     }
 
     public LoginRequest(String email, String password) {
-        this.email = email;
+        setEmail(email);
         this.password = password;
     }
 
@@ -25,7 +26,7 @@ public class LoginRequest {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        this.email = "admin".equalsIgnoreCase(email) ? User.DEMO_EMAIL : email;
     }
 
     public String getPassword() {

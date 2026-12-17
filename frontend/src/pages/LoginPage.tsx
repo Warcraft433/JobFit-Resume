@@ -56,17 +56,30 @@ export const LoginPage: React.FC = () => {
             </div>
           )}
 
+          <aside className="mb-5 rounded-xl border p-4 text-sm border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
+            <strong>Demo Credentials</strong>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+              <span>Username <code>admin</code></span>
+              <span>Password <code>admin123</code></span>
+            </div>
+            <button type="button" className="mt-3 w-full rounded-lg py-2.5 text-sm font-semibold bg-indigo-100 text-indigo-800 hover:bg-indigo-200 dark:bg-indigo-900 dark:text-indigo-100"
+              onClick={() => { setEmail('admin'); setPassword('admin123'); setError(null); }}>
+              Fill Demo Credentials
+            </button>
+          </aside>
+
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Email address
+                Email or username
               </label>
               <div className="relative">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
                   <Mail className="h-4 w-4" />
                 </div>
                 <input
-                  type="email"
+                  type="text"
+                  autoComplete="username"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
