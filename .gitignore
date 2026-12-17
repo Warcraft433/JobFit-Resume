@@ -66,3 +66,10 @@ lerna-debug.log*
 *.sw?
 .DS_Store
 Thumbs.db
+
+# Generated browser test output
+/e2e_tests/audit_artifacts/
+/e2e_tests/downloads/
+/e2e_tests/regression_artifacts/
+/e2e_tests/reports/
+/e2e_tests/screenshots/
